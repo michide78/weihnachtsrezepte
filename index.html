@@ -125,6 +125,9 @@
     <div class="search-row">
       <input type="text" id="searchInput" class="search-input" placeholder="Rezept oder Zutat suchen..." oninput="renderRecipes()" />
       <button class="btn-primary" onclick="createNewRecipe()">+ Neu anlegen</button>
+            <button class="btn-primary" style="background:#57463a;" onclick="document.getElementById('pagesInput').click()">📥 Pages</button>
+      <input type="file" id="pagesInput" multiple style="display:none;" onchange="importPagesFiles(this.files)" />
+
     </div>
     <div class="filter-wrap" id="filterChips"></div>
   </header>
@@ -147,8 +150,6 @@
       <div class="modal-header">
         <h3 style="margin:0;">⚙️ Supabase Verbindung</h3>
         <button class="btn-del-row" style="padding:0 10px;" onclick="closeModal('settingsModal')">✕</button>
-              <button class="btn-primary" style="background:#57463a;" onclick="document.getElementById('pagesInput').click()">📥 Pages</button>
-      <input type="file" id="pagesInput" accept=".pages" multiple style="display:none;" onchange="importPagesFiles(this.files)" />
 
       </div>
       <div style="margin-bottom:10px;">
