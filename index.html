@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-title" content="Weihnachtsrezepte" />
   <link rel="apple-touch-icon" href="icon.png.PNG" />
   <title>Meine Weihnachtsrezepte</title>
-  <script src="https://jsdelivr.net"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
       --bg-page: #f5efe4;
@@ -493,3 +493,49 @@
       Object.keys(factors).forEach(function(id) {
         const r = recipes.find(function(x) { return x.id === id; });
         if (!r) return;
+        const f = factors[id];
+        const row = el("div", "calc-item");
+        const left = el("div");
+        left.appendChild(el("strong", "", r.titel));
+        const sub = el("div", "", r.portionen || ""); sub.style.fontSize = "0.78rem"; sub.style.color = "var(--text-muted)";
+        left.appendChild(sub);
+
+        const ctrl = el("div", "factor-controls");
+        const mB = el("button", "factor-btn", "-");
+        mB.onclick = function() { factors[id] = Math.max(0.5, Math.round((f - 0.5) * 10) / 10); renderCalculator(); };
+        const fT = el("strong", "", f + "×"); fT.style.minWidth = "38px"; fT.style.textAlign = "center";
+        const pB = el("button", "factor-btn", "+");
+        pB.onclick = function() { factors[id] = Math.round((f + 0.5) * 10) / 10; renderCalculator(); };
+        ctrl.appendChild(mB); ctrl.appendChild(fT); ctrl.appendChild(pB);
+        row.appendChild(left); row.appendChild(ctrl);
+        lEl.appendChild(row);
+
+        (r.zutaten || new Array()).forEach(function(z) {
+          const nm = (z.name || "").trim(); if (!nm) return;
+          const un = (z.einheit || "").trim();
+          const num = parseFloat(String(z.menge || "0").replace(",", ".")) || 0;
+          const key = nm.toLowerCase() + "|" + un;
+          if (!totals[key]) totals[key] = { n: nm, u: un, a: 0 };
+          totals[key].a += num * f;
+        });
+      });
+
+      const keys = Object.keys(totals).sort();
+      if (!keys.length) { sEl.textContent = "Keine Zutaten eingetragen."; return; }
+      keys.forEach(function(k) {
+        const it = totals[k];
+        const amt = it.a > 0 ? Math.round(it.a * 100) / 100 : "";
+        const lbl = el("label", "shop-row");
+        const chk = el("input"); chk.type = "checkbox"; chk.style.width = "20px"; chk.style.height = "20px";
+        const sp = el("span");
+        sp.appendChild(el("strong", "", (amt + " " + it.u).trim() + " "));
+        sp.appendChild(document.createTextNode(it.n));
+        lbl.appendChild(chk); lbl.appendChild(sp);
+        sEl.appendChild(lbl);
+      });
+    }
+
+    init();
+  </script>
+</body>
+</html>
