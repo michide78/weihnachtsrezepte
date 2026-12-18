@@ -12,31 +12,33 @@
 
   <style>
     :root {
-      --bg-green: #0f291e;
-      --bg-green-light: #183d2d;
-      --card-cream: #fdf8f0;
-      --card-border: #e6dcc8;
-      --gold: #d4af37;
+      --bg-green: #f6efe2;
+      --bg-green-light: #991b1b;
+      --card-cream: #fffdf9;
+      --card-border: #e2d2b5;
+      --gold: #e6c252;
       --gold-dark: #b59124;
-      --red: #991b1b;
-      --red-light: #b91c1c;
-      --text-dark: #1f2937;
-      --text-muted: #57534e;
+      --red: #7f1d1d;
+      --red-light: #991b1b;
+      --text-dark: #291d18;
+      --text-muted: #6b584c;
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
       margin: 0; padding: 0;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background-color: var(--bg-green);
-      color: var(--card-cream);
+      color: var(--text-dark);
       padding-bottom: 95px;
     }
     header {
-      background: linear-gradient(180deg, #091a13 0%, var(--bg-green) 100%);
-      padding: 18px 16px 12px 16px;
-      border-bottom: 1px solid rgba(212, 175, 55, 0.3);
+      background: linear-gradient(180deg, #681414 0%, #881c1c 100%);
+      padding: 18px 16px 14px 16px;
+      border-bottom: 2px solid var(--gold);
+      box-shadow: 0 4px 12px rgba(104, 20, 20, 0.25);
       position: sticky; top: 0; z-index: 50;
     }
+
     .header-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
     h1 { margin: 0; font-size: 1.45rem; color: var(--gold); letter-spacing: 0.3px; }
     .icon-btn {
@@ -93,7 +95,7 @@
     .btn-save { flex: 1; background: #15803d; color: #fff; border: none; border-radius: 10px; padding: 11px; font-weight: 700; font-size: 0.95rem; cursor: pointer; }
     .btn-delete { background: #fee2e2; color: var(--red); border: 1px solid #f87171; border-radius: 10px; padding: 11px 14px; font-weight: 600; cursor: pointer; }
     .bottom-bar {
-      position: fixed; bottom: 0; left: 0; right: 0; background: #091a13;
+      position: fixed; bottom: 0; left: 0; right: 0; background: #681414;
       border-top: 2px solid var(--gold); padding: 12px 16px; display: flex;
       justify-content: space-between; align-items: center; z-index: 60;
     }
@@ -129,7 +131,8 @@
   </header>
 
   <div class="container">
-    <div id="statusMsg" style="text-align:center; padding:25px 10px; color:var(--gold); font-size:1.05rem;"></div>
+<div id="statusMsg" style="text-align:center; padding:25px 10px; color:#7f1d1d; font-weight:600; font-size:1.05rem;"></div>
+
     <div id="recipeList"></div>
   </div>
 
