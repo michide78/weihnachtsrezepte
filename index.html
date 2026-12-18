@@ -4,82 +4,108 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Weihnachtsrezepte" />
   <link rel="apple-touch-icon" href="icon.png.PNG" />
   <title>Meine Weihnachtsrezepte</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
+  <script src="https://jsdelivr.net"></script>
   <style>
     :root {
-      --bg-green: #f6efe2;
-      --bg-green-light: #991b1b;
-      --card-cream: #fffdf9;
-      --card-border: #e2d2b5;
-      --gold: #e6c252;
-      --gold-dark: #b59124;
-      --red: #7f1d1d;
-      --red-light: #991b1b;
+      --bg-page: #f5efe4;
+      --header-bg: #fffaf0;
+      --card-bg: #ffffff;
+      --card-border: #e4d7c3;
+      --gold: #c59b27;
+      --gold-soft: #f3e8ce;
+      --red: #991b1b;
       --text-dark: #291d18;
-      --text-muted: #6b584c;
+      --text-muted: #6e5d52;
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
       margin: 0; padding: 0;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background-color: var(--bg-green);
+      background-color: var(--bg-page);
       color: var(--text-dark);
       padding-bottom: 95px;
     }
     header {
-      background: linear-gradient(180deg, #681414 0%, #881c1c 100%);
-      padding: 18px 16px 14px 16px;
+      background: var(--header-bg);
+      padding: 16px 16px 14px 16px;
       border-bottom: 2px solid var(--gold);
-      box-shadow: 0 4px 12px rgba(104, 20, 20, 0.25);
+      box-shadow: 0 3px 10px rgba(41, 29, 24, 0.08);
       position: sticky; top: 0; z-index: 50;
     }
-
     .header-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
-    h1 { margin: 0; font-size: 1.45rem; color: var(--gold); letter-spacing: 0.3px; }
+    h1 { margin: 0; font-size: 1.4rem; color: var(--red); font-family: Georgia, serif; }
     .icon-btn {
-      background: var(--bg-green-light); border: 1px solid var(--gold);
-      color: var(--gold); border-radius: 10px; padding: 8px 12px; font-size: 1.1rem; cursor: pointer;
+      background: var(--gold-soft); border: 1px solid var(--gold);
+      color: var(--text-dark); border-radius: 10px; padding: 7px 11px; font-size: 1.1rem; cursor: pointer;
     }
     .search-row { display: flex; gap: 8px; margin-bottom: 12px; }
     .search-input {
-      flex: 1; padding: 11px 14px; border-radius: 10px; border: 1px solid var(--gold);
-      background: var(--card-cream); color: var(--text-dark); font-size: 1rem;
+      flex: 1; padding: 10px 14px; border-radius: 10px; border: 1px solid #d6c5ab;
+      background: #fff; color: var(--text-dark); font-size: 1rem;
     }
     .btn-primary {
-      background: var(--red); color: #fff; border: 1px solid var(--gold); border-radius: 10px;
+      background: var(--red); color: #fff; border: none; border-radius: 10px;
       padding: 0 16px; font-weight: 600; font-size: 0.95rem; cursor: pointer; white-space: nowrap;
     }
     .filter-wrap { display: flex; flex-wrap: wrap; gap: 6px; }
     .chip {
       border: none; border-radius: 20px; padding: 6px 12px; font-size: 0.82rem;
-      font-weight: 600; color: #fff; cursor: pointer; opacity: 0.65; transition: all 0.15s;
+      font-weight: 600; color: #fff; cursor: pointer; opacity: 0.55; transition: all 0.15s;
     }
-    .chip.active { opacity: 1; box-shadow: 0 0 0 2px var(--gold); transform: scale(1.03); }
+    .chip.active { opacity: 1; box-shadow: 0 2px 6px rgba(0,0,0,0.2); transform: scale(1.03); }
     .container { max-width: 820px; margin: 0 auto; padding: 14px; }
     .card {
-      background: var(--card-cream); color: var(--text-dark); border-radius: 14px;
-      border: 2px solid var(--card-border); margin-bottom: 12px; overflow: hidden;
-      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
+      background: var(--card-bg); border-radius: 14px; border: 1px solid var(--card-border);
+      margin-bottom: 12px; overflow: hidden; box-shadow: 0 3px 8px rgba(41, 29, 24, 0.06);
     }
-    .card.selected-calc { border-color: var(--gold); box-shadow: 0 0 0 2px var(--gold); }
-    .card-header { padding: 12px 14px; display: flex; align-items: center; gap: 12px; cursor: pointer; }
-    .calc-check { width: 24px; height: 24px; accent-color: var(--red); cursor: pointer; flex-shrink: 0; }
+    .card.selected-calc { border: 2px solid var(--red); }
+    .card-header { padding: 10px 14px; display: flex; align-items: center; gap: 12px; cursor: pointer; }
+    .calc-check { width: 22px; height: 22px; accent-color: var(--red); cursor: pointer; flex-shrink: 0; }
     .card-thumb {
-      width: 52px; height: 52px; border-radius: 10px; object-fit: cover; background: #e7dec8;
+      width: 54px; height: 54px; border-radius: 10px; object-fit: cover; background: var(--gold-soft);
       flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 1.5rem;
+      border: 1px solid var(--card-border);
     }
     .card-info { flex: 1; min-width: 0; }
-    .card-title { font-weight: 700; font-size: 1.05rem; margin-bottom: 4px; color: #111827; }
+    .card-title { font-weight: 700; font-size: 1.08rem; margin-bottom: 4px; color: var(--text-dark); font-family: Georgia, serif; }
     .badge-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-    .mini-badge { font-size: 0.72rem; font-weight: 700; color: #fff; padding: 2px 8px; border-radius: 10px; }
-    .rating-badge { font-size: 0.75rem; color: var(--text-muted); background: #efe7d6; padding: 2px 8px; border-radius: 10px; }
-    .card-body { padding: 14px; border-top: 1px solid var(--card-border); background: #faf3e6; display: none; }
-    .card.open .card-body { display: block; }
+    .mini-badge { font-size: 0.72rem; font-weight: 700; color: #fff; padding: 2px 9px; border-radius: 10px; }
+    .port-badge { font-size: 0.78rem; color: var(--text-muted); background: #f5efe4; padding: 2px 8px; border-radius: 10px; }
+
+    /* Kochbuch-Leseansicht */
+    .book-view { padding: 16px 18px; border-top: 1px solid var(--card-border); background: #fffdf9; }
+    .book-layout { display: grid; grid-template-columns: 1fr; gap: 16px; }
+    @media (min-width: 640px) {
+      .book-layout { grid-template-columns: 230px 1fr; }
+    }
+    .book-photo {
+      width: 100%; max-height: 240px; object-fit: cover; border-radius: 12px;
+      margin-bottom: 14px; border: 1px solid var(--card-border);
+    }
+    .book-ing-box {
+      background: #f9f4eb; border-radius: 10px; padding: 12px 14px; border: 1px solid #eadcc5;
+      align-self: start;
+    }
+    .book-section-title {
+      font-family: Georgia, serif; font-size: 0.95rem; font-weight: 700;
+      color: var(--red); margin: 0 0 8px 0; border-bottom: 1px solid #e4d7c3; padding-bottom: 4px;
+    }
+    .book-ing-list { list-style: none; padding: 0; margin: 0; font-size: 0.92rem; }
+    .book-ing-list li { padding: 4px 0; border-bottom: 1px dashed #e6dac6; display: flex; gap: 6px; }
+    .book-ing-list li:last-child { border-bottom: none; }
+    .book-prep { font-size: 0.98rem; line-height: 1.6; white-space: pre-wrap; color: var(--text-dark); }
+    .book-footer { display: flex; justify-content: flex-end; margin-top: 14px; padding-top: 10px; border-top: 1px solid #efe6d5; }
+    .btn-edit {
+      background: var(--gold-soft); color: var(--text-dark); border: 1px solid var(--gold);
+      border-radius: 8px; padding: 7px 14px; font-weight: 600; font-size: 0.88rem; cursor: pointer;
+    }
+
+    /* Bearbeiten-Ansicht */
+    .edit-view { padding: 16px; border-top: 1px solid var(--card-border); background: #faf5ec; }
     .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
     .form-full { grid-column: 1 / -1; }
     label { display: block; font-size: 0.78rem; font-weight: 700; color: var(--text-muted); margin-bottom: 4px; }
@@ -87,31 +113,35 @@
       width: 100%; padding: 9px 10px; border-radius: 8px; border: 1px solid #cbbba0;
       background: #fff; font-size: 0.95rem; color: var(--text-dark); font-family: inherit;
     }
-    textarea { min-height: 90px; resize: vertical; }
+    textarea { min-height: 140px; resize: vertical; line-height: 1.5; }
     .ing-row { display: grid; grid-template-columns: 75px 85px 1fr 36px; gap: 6px; margin-bottom: 6px; align-items: center; }
-    .btn-small { background: var(--bg-green-light); color: #fff; border: none; border-radius: 8px; padding: 7px 12px; font-size: 0.85rem; cursor: pointer; }
+    .btn-small { background: #57463a; color: #fff; border: none; border-radius: 8px; padding: 7px 12px; font-size: 0.85rem; cursor: pointer; }
     .btn-del-row { background: #fee2e2; color: var(--red); border: 1px solid #fca5a5; border-radius: 8px; height: 36px; font-weight: bold; cursor: pointer; }
+    .photo-upload-box { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
     .action-bar { display: flex; justify-content: space-between; gap: 10px; margin-top: 14px; }
     .btn-save { flex: 1; background: #15803d; color: #fff; border: none; border-radius: 10px; padding: 11px; font-weight: 700; font-size: 0.95rem; cursor: pointer; }
+    .btn-cancel { background: #e5e7eb; color: #374151; border: none; border-radius: 10px; padding: 11px 14px; font-weight: 600; cursor: pointer; }
     .btn-delete { background: #fee2e2; color: var(--red); border: 1px solid #f87171; border-radius: 10px; padding: 11px 14px; font-weight: 600; cursor: pointer; }
+
     .bottom-bar {
-      position: fixed; bottom: 0; left: 0; right: 0; background: #681414;
-      border-top: 2px solid var(--gold); padding: 12px 16px; display: flex;
+      position: fixed; bottom: 0; left: 0; right: 0; background: var(--header-bg);
+      border-top: 2px solid var(--gold); padding: 11px 16px; display: flex;
       justify-content: space-between; align-items: center; z-index: 60;
+      box-shadow: 0 -3px 10px rgba(41, 29, 24, 0.08);
     }
     .modal {
-      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.75); display: none;
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.65); display: none;
       align-items: center; justify-content: center; padding: 16px; z-index: 100;
     }
     .modal.active { display: flex; }
     .modal-box {
-      background: var(--card-cream); color: var(--text-dark); width: 100%; max-width: 600px;
+      background: var(--header-bg); color: var(--text-dark); width: 100%; max-width: 600px;
       max-height: 88vh; overflow-y: auto; border-radius: 16px; border: 2px solid var(--gold); padding: 18px;
     }
     .modal-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--card-border); padding-bottom: 10px; margin-bottom: 14px; }
     .calc-item { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid #e7dec8; gap: 10px; }
     .factor-controls { display: flex; align-items: center; gap: 6px; }
-    .factor-btn { background: var(--bg-green); color: var(--gold); border: none; border-radius: 6px; padding: 4px 9px; font-weight: bold; cursor: pointer; }
+    .factor-btn { background: var(--red); color: #fff; border: none; border-radius: 6px; padding: 4px 10px; font-weight: bold; cursor: pointer; }
     .shopping-list { background: #fff; border-radius: 10px; padding: 12px; border: 1px solid #d6c7ae; margin-top: 12px; }
     .shop-row { display: flex; align-items: center; gap: 10px; padding: 6px 0; border-bottom: 1px dashed #e5e7eb; }
     .shop-row input:checked + span { text-decoration: line-through; opacity: 0.5; }
@@ -131,17 +161,16 @@
   </header>
 
   <div class="container">
-<div id="statusMsg" style="text-align:center; padding:25px 10px; color:#7f1d1d; font-weight:600; font-size:1.05rem;"></div>
-
+    <div id="statusMsg" style="text-align:center; padding:25px 10px; color:var(--red); font-weight:600;"></div>
     <div id="recipeList"></div>
   </div>
 
   <div class="bottom-bar">
     <div>
-      <strong style="color:var(--gold);" id="selectedCount">0 Rezepte</strong>
-      <div style="font-size:0.78rem; color:#d1d5db;">für Zutaten-Rechner gewählt</div>
+      <strong style="color:var(--red);" id="selectedCount">0 Rezepte</strong>
+      <div style="font-size:0.78rem; color:var(--text-muted);">für Zutaten-Rechner gewählt</div>
     </div>
-    <button class="btn-primary" style="padding:10px 16px;" onclick="openCalculator()">🧮 Zutaten-Rechner öffnen</button>
+    <button class="btn-primary" style="padding:10px 16px;" onclick="openCalculator()">🧮 Zutaten-Rechner</button>
   </div>
 
   <div class="modal" id="settingsModal">
@@ -184,10 +213,9 @@
       { n: "Heißgetränke", c: "#b91c1c" },
       { n: "Liköre & Drinks", c: "#c2410c" }
     );
-    const RATS = new Array("Unbewertet", "Favorit ⭐", "War okay 👍", "Nicht mehr 👎");
     const UNITS = new Array("g", "kg", "ml", "l", "TL", "EL", "Prise", "Pck.", "Stück", "Tasse", "Dose", "Glas");
 
-    let db = null, recipes = new Array(), activeCat = "Alle", openId = null, factors = {};
+    let db = null, recipes = new Array(), activeCat = "Alle", openId = null, editId = null, factors = {};
 
     function openModal(id) { document.getElementById(id).classList.add("active"); }
     function closeModal(id) { document.getElementById(id).classList.remove("active"); }
@@ -218,8 +246,7 @@
     function renderChips() {
       const w = document.getElementById("filterChips");
       w.innerHTML = "";
-      const all = new Array({ n: "Alle", c: "#374151" }).concat(CATS);
-      all.forEach(function(cat) {
+      new Array({ n: "Alle", c: "#4b5563" }).concat(CATS).forEach(function(cat) {
         const b = document.createElement("button");
         b.className = activeCat === cat.n ? "chip active" : "chip";
         b.style.background = cat.c;
@@ -243,14 +270,15 @@
       const item = {
         titel: "Neues Weihnachtsrezept", portionen: "1 Blech",
         kategorie: activeCat === "Alle" ? "Plätzchen" : activeCat,
-        bewertung: "Unbewertet", bild_url: "", zubereitung: "",
-        zutaten: new Array({ menge: "250", einheit: "g", name: "Mehl" })
+        bild_url: "", zubereitung: "",
+        zutaten: new Array({ menge: "", einheit: "g", name: "" })
       };
       const res = await db.from("rezepte").insert(new Array(item)).select();
       if (res.error) { alert("Fehler: " + res.error.message); return; }
       if (res.data && res.data.length) {
         recipes.unshift(res.data[0]);
         openId = res.data[0].id;
+        editId = res.data[0].id;
         document.getElementById("statusMsg").textContent = "";
         renderRecipes();
       }
@@ -269,6 +297,28 @@
       d.appendChild(inputEl);
       return d;
     }
+
+    function handlePhotoSelect(file, rec) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(ev) {
+        const img = new Image();
+        img.onload = function() {
+          const maxW = 700;
+          const scale = img.width > maxW ? maxW / img.width : 1;
+          const canvas = document.createElement("canvas");
+          canvas.width = img.width * scale;
+          canvas.height = img.height * scale;
+          canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+          rec._tempPhoto = canvas.toDataURL("image/jpeg", 0.78);
+          const prev = document.getElementById("prev-" + rec.id);
+          if (prev) { prev.src = rec._tempPhoto; prev.style.display = "block"; }
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
     function renderRecipes() {
       const list = document.getElementById("recipeList");
       list.innerHTML = "";
@@ -279,12 +329,18 @@
         const it = (r.zutaten || new Array()).map(function(z) { return z.name || ""; }).join(" ").toLowerCase();
         return mc && (!q || (r.titel || "").toLowerCase().includes(q) || it.includes(q));
       }).forEach(function(r) {
-        const isOpen = openId === r.id, isChk = !!factors[r.id];
+        const isOpen = openId === r.id;
+        const isEdit = editId === r.id;
+        const isChk = !!factors[r.id];
         const catObj = CATS.find(function(c) { return c.n === r.kategorie; });
-        const card = el("div", "card" + (isOpen ? " open" : "") + (isChk ? " selected-calc" : ""));
+        const card = el("div", "card" + (isChk ? " selected-calc" : ""));
 
+        /* Geschlossene Kopfzeile: Checkbox + Bild VOR dem Namen + Titel + Kategorie */
         const hd = el("div", "card-header");
-        hd.onclick = function() { openId = isOpen ? null : r.id; renderRecipes(); };
+        hd.onclick = function() {
+          if (isOpen) { openId = null; editId = null; } else { openId = r.id; editId = null; }
+          renderRecipes();
+        };
 
         const cb = el("input", "calc-check"); cb.type = "checkbox"; cb.checked = isChk;
         cb.onclick = function(e) {
@@ -298,7 +354,6 @@
 
         if (r.bild_url) {
           const img = el("img", "card-thumb"); img.src = r.bild_url;
-          img.onerror = function() { this.style.display = "none"; };
           hd.appendChild(img);
         } else {
           hd.appendChild(el("div", "card-thumb", "🍪"));
@@ -310,154 +365,21 @@
         const mb = el("span", "mini-badge", r.kategorie || "Plätzchen");
         mb.style.background = catObj ? catObj.c : "#4b5563";
         br.appendChild(mb);
-        if (r.portionen) br.appendChild(el("span", "rating-badge", r.portionen));
-        br.appendChild(el("span", "rating-badge", r.bewertung || "Unbewertet"));
+        if (r.portionen) br.appendChild(el("span", "port-badge", r.portionen));
         info.appendChild(br);
         hd.appendChild(info);
         hd.appendChild(el("div", "", isOpen ? "▲" : "▼"));
         card.appendChild(hd);
 
-        if (isOpen) {
-          const body = el("div", "card-body"); body.style.display = "block";
-          const grid = el("div", "form-grid");
+        /* Aufgeklappte Kochbuch-Leseansicht (kein doppelter Titel, keine Eingabefelder!) */
+        if (isOpen && !isEdit) {
+          const bv = el("div", "book-view");
+          if (r.bild_url) {
+            const bigImg = el("img", "book-photo"); bigImg.src = r.bild_url;
+            bv.appendChild(bigImg);
+          }
 
-          const inT = el("input"); inT.id = "t-" + r.id; inT.value = r.titel || "";
-          grid.appendChild(field("Rezept-Titel", inT, true));
-
-          const selK = el("select"); selK.id = "k-" + r.id;
-          CATS.forEach(function(c) { const o = el("option", "", c.n); o.value = c.n; if (r.kategorie === c.n) o.selected = true; selK.appendChild(o); });
-          grid.appendChild(field("Kategorie", selK));
-
-          const inP = el("input"); inP.id = "p-" + r.id; inP.value = r.portionen || "";
-          grid.appendChild(field("Portionen / Menge", inP));
-
-          const selB = el("select"); selB.id = "b-" + r.id;
-          RATS.forEach(function(rt) { const o = el("option", "", rt); o.value = rt; if (r.bewertung === rt) o.selected = true; selB.appendChild(o); });
-          grid.appendChild(field("Bewertung", selB));
-
-          const inImg = el("input"); inImg.id = "i-" + r.id; inImg.value = r.bild_url || ""; inImg.placeholder = "https://...";
-          grid.appendChild(field("Bild-Link (URL)", inImg));
-
-          body.appendChild(grid);
-          body.appendChild(el("label", "", "Zutaten"));
-
-          const zList = Array.isArray(r.zutaten) ? r.zutaten : new Array();
-          zList.forEach(function(z, idx) {
-            const row = el("div", "ing-row");
-            const mIn = el("input"); mIn.placeholder = "Menge"; mIn.value = z.menge || "";
-            mIn.onchange = function() { r.zutaten[idx].menge = this.value; };
-            const uSel = el("select");
-            UNITS.forEach(function(u) { const o = el("option", "", u); o.value = u; if (z.einheit === u) o.selected = true; uSel.appendChild(o); });
-            uSel.onchange = function() { r.zutaten[idx].einheit = this.value; };
-            const nIn = el("input"); nIn.placeholder = "Zutat"; nIn.value = z.name || "";
-            nIn.onchange = function() { r.zutaten[idx].name = this.value; };
-            const delB = el("button", "btn-del-row", "✕");
-            delB.onclick = function() { r.zutaten.splice(idx, 1); renderRecipes(); };
-            row.appendChild(mIn); row.appendChild(uSel); row.appendChild(nIn); row.appendChild(delB);
-            body.appendChild(row);
-          });
-
-          const addB = el("button", "btn-small", "+ Zutat hinzufügen");
-          addB.style.margin = "4px 0 12px 0";
-          addB.onclick = function() { if (!Array.isArray(r.zutaten)) r.zutaten = new Array(); r.zutaten.push({ menge: "", einheit: "g", name: "" }); renderRecipes(); };
-          body.appendChild(addB);
-
-          const zTxt = el("textarea"); zTxt.id = "z-" + r.id; zTxt.value = r.zubereitung || ""; zTxt.placeholder = "Zubereitung & Notizen...";
-          body.appendChild(field("Zubereitung & Notizen", zTxt, true));
-
-          const bar = el("div", "action-bar");
-          const sBtn = el("button", "btn-save", "💾 Speichern");
-          sBtn.onclick = async function() {
-            const upd = {
-              titel: document.getElementById("t-" + r.id).value.trim(),
-              kategorie: document.getElementById("k-" + r.id).value,
-              portionen: document.getElementById("p-" + r.id).value.trim(),
-              bewertung: document.getElementById("b-" + r.id).value,
-              bild_url: document.getElementById("i-" + r.id).value.trim(),
-              zubereitung: document.getElementById("z-" + r.id).value,
-              zutaten: r.zutaten
-            };
-            const res = await db.from("rezepte").update(upd).eq("id", r.id);
-            if (res.error) { alert("Fehler: " + res.error.message); return; }
-            Object.assign(r, upd); openId = null; renderRecipes();
-          };
-          const dBtn = el("button", "btn-delete", "🗑️ Löschen");
-          dBtn.onclick = async function() {
-            if (!confirm("Rezept löschen?")) return;
-            const res = await db.from("rezepte").delete().eq("id", r.id);
-            if (res.error) { alert("Fehler: " + res.error.message); return; }
-            recipes = recipes.filter(function(x) { return x.id !== r.id; });
-            delete factors[r.id];
-            const cnt = Object.keys(factors).length;
-            document.getElementById("selectedCount").textContent = cnt + (cnt === 1 ? " Rezept" : " Rezepte");
-            renderRecipes();
-          };
-          bar.appendChild(sBtn); bar.appendChild(dBtn);
-          body.appendChild(bar);
-          card.appendChild(body);
-        }
-        list.appendChild(card);
-      });
-    }
-
-    function openCalculator() {
-      if (!Object.keys(factors).length) { alert("Bitte hake zuerst links mindestens ein Rezept an."); return; }
-      renderCalculator();
-      openModal("calcModal");
-    }
-
-    function renderCalculator() {
-      const lEl = document.getElementById("calcSelectedList");
-      const sEl = document.getElementById("shoppingListOutput");
-      lEl.innerHTML = ""; sEl.innerHTML = "";
-      let totals = {};
-
-      Object.keys(factors).forEach(function(id) {
-        const r = recipes.find(function(x) { return x.id === id; });
-        if (!r) return;
-        const f = factors[id];
-        const row = el("div", "calc-item");
-        const left = el("div");
-        left.appendChild(el("strong", "", r.titel));
-        const sub = el("div", "", r.portionen || ""); sub.style.fontSize = "0.78rem"; sub.style.color = "var(--text-muted)";
-        left.appendChild(sub);
-
-        const ctrl = el("div", "factor-controls");
-        const mB = el("button", "factor-btn", "-");
-        mB.onclick = function() { factors[id] = Math.max(0.5, Math.round((f - 0.5) * 10) / 10); renderCalculator(); };
-        const fT = el("strong", "", f + "×"); fT.style.minWidth = "38px"; fT.style.textAlign = "center";
-        const pB = el("button", "factor-btn", "+");
-        pB.onclick = function() { factors[id] = Math.round((f + 0.5) * 10) / 10; renderCalculator(); };
-        ctrl.appendChild(mB); ctrl.appendChild(fT); ctrl.appendChild(pB);
-        row.appendChild(left); row.appendChild(ctrl);
-        lEl.appendChild(row);
-
-        (r.zutaten || new Array()).forEach(function(z) {
-          const nm = (z.name || "").trim(); if (!nm) return;
-          const un = (z.einheit || "").trim();
-          const num = parseFloat(String(z.menge || "0").replace(",", ".")) || 0;
-          const key = nm.toLowerCase() + "|" + un;
-          if (!totals[key]) totals[key] = { n: nm, u: un, a: 0 };
-          totals[key].a += num * f;
-        });
-      });
-
-      const keys = Object.keys(totals).sort();
-      if (!keys.length) { sEl.textContent = "Keine Zutaten eingetragen."; return; }
-      keys.forEach(function(k) {
-        const it = totals[k];
-        const amt = it.a > 0 ? Math.round(it.a * 100) / 100 : "";
-        const lbl = el("label", "shop-row");
-        const chk = el("input"); chk.type = "checkbox"; chk.style.width = "20px"; chk.style.height = "20px";
-        const sp = el("span");
-        sp.appendChild(el("strong", "", (amt + " " + it.u).trim() + " "));
-        sp.appendChild(document.createTextNode(it.n));
-        lbl.appendChild(chk); lbl.appendChild(sp);
-        sEl.appendChild(lbl);
-      });
-    }
-
-    init();
-  </script>
-</body>
-</html>
+          const layout = el("div", "book-layout");
+          const ingBox = el("div", "book-ing-box");
+          ingBox.appendChild(el("h4", "book-section-title", "Zutaten"));
+          const ul = el("ul", "book-ing-list");
