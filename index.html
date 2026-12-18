@@ -9,6 +9,8 @@
   <link rel="apple-touch-icon" href="icon.png.PNG" />
   <title>Meine Weihnachtsrezepte</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+
   <style>
     :root {
       --bg-page: #f5efe4;
@@ -145,6 +147,9 @@
       <div class="modal-header">
         <h3 style="margin:0;">⚙️ Supabase Verbindung</h3>
         <button class="btn-del-row" style="padding:0 10px;" onclick="closeModal('settingsModal')">✕</button>
+              <button class="btn-primary" style="background:#57463a;" onclick="document.getElementById('pagesInput').click()">📥 Pages</button>
+      <input type="file" id="pagesInput" accept=".pages" multiple style="display:none;" onchange="importPagesFiles(this.files)" />
+
       </div>
       <div style="margin-bottom:10px;">
         <label>Supabase Project URL</label>
@@ -549,6 +554,63 @@
         lbl.appendChild(chk); lbl.appendChild(sp);
         sEl.appendChild(lbl);
       });
+    }
+    async function importPagesFiles(fileList) {
+      if (!fileList || !fileList.length) return;
+      if (!db) { openModal("settingsModal"); return; }
+      const status = document.getElementById("statusMsg");
+      let count = 0;
+
+      for (let i = 0; i < fileList.length; i++) {
+        const file = fileList[i];
+        status.textContent = "Importiere " + (i + 1) + " von " + fileList.length + ": " + file.name + "...";
+        try {
+          const zip = await JSZip.loadAsync(file);
+          let imgData = "";
+          const imgNames = Object.keys(zip.files).filter(function(fn) {
+            return fn.indexOf("Data/") === 0 && /\.(jpg|jpeg|png)$/i.test(fn) && fn.indexOf("preview") === -1;
+          });
+
+          if (imgNames.length > 0) {
+            const blob = await zip.files[imgNames[0]].async("blob");
+            imgData = await new Promise(function(resolve) {
+              const reader = new FileReader();
+              reader.onload = function(ev) {
+                const img = new Image();
+                img.onload = function() {
+                  const maxW = 700;
+                  const scale = img.width > maxW ? maxW / img.width : 1;
+                  const c = document.createElement("canvas");
+                  c.width = img.width * scale; c.height = img.height * scale;
+                  c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+                  resolve(c.toDataURL("image/jpeg", 0.78));
+                };
+                img.src = ev.target.result;
+              };
+              reader.readAsDataURL(blob);
+            });
+          }
+
+          const cleanTitle = file.name.replace(/\.pages$/i, "").trim();
+          const newItem = {
+            titel: cleanTitle,
+            portionen: "1 Blech",
+            kategorie: activeCat === "Alle" ? "Plätzchen" : activeCat,
+            bild_url: imgData,
+            zubereitung: "",
+            zutaten: new Array({ menge: "", einheit: "g", name: "" })
+          };
+          const res = await db.from("rezepte").insert(new Array(newItem)).select();
+          if (!res.error && res.data && res.data.length) {
+            recipes.unshift(res.data[0]);
+            count++;
+          }
+        } catch (err) {
+          console.log("Fehler bei " + file.name, err);
+        }
+      }
+      status.textContent = count + " Rezepte mit Originalbild importiert!";
+      renderRecipes();
     }
 
     init();
