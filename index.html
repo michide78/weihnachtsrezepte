@@ -567,30 +567,42 @@
         status.textContent = "Importiere " + (i + 1) + " von " + fileList.length + ": " + file.name + "...";
         try {
           const zip = await JSZip.loadAsync(file);
-          let imgData = "";
-          const imgNames = Object.keys(zip.files).filter(function(fn) {
-            return fn.indexOf("Data/") === 0 && /\.(jpg|jpeg|png)$/i.test(fn) && fn.indexOf("preview") === -1;
+                   const candidates = Object.keys(zip.files).filter(function(fn) {
+            return /\.(jpg|jpeg|png)$/i.test(fn) && fn.indexOf("preview") === -1 && fn.indexOf("Thumbnail") === -1;
           });
 
-          if (imgNames.length > 0) {
-            const blob = await zip.files[imgNames[0]].async("blob");
-            imgData = await new Promise(function(resolve) {
+          let bestImgData = "";
+          let bestScore = -1;
+
+          for (let j = 0; j < candidates.length; j++) {
+            const blob = await zip.files[candidates[j]].async("blob");
+            const info = await new Promise(function(resolve) {
               const reader = new FileReader();
               reader.onload = function(ev) {
                 const img = new Image();
                 img.onload = function() {
+                  const ratio = img.width / img.height;
+                  /* Breite Banner oben/unten haben ratio > 2.2 -> überspringen! */
+                  if (ratio > 2.2) { resolve(null); return; }
                   const maxW = 700;
                   const scale = img.width > maxW ? maxW / img.width : 1;
                   const c = document.createElement("canvas");
                   c.width = img.width * scale; c.height = img.height * scale;
                   c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
-                  resolve(c.toDataURL("image/jpeg", 0.78));
+                  resolve({ data: c.toDataURL("image/jpeg", 0.78), pixels: img.width * img.height });
                 };
+                img.onerror = function() { resolve(null); };
                 img.src = ev.target.result;
               };
               reader.readAsDataURL(blob);
             });
+            if (info && info.pixels > bestScore) {
+              bestScore = info.pixels;
+              bestImgData = info.data;
+            }
           }
+          const imgData = bestImgData;
+
 
           const cleanTitle = file.name.replace(/\.pages$/i, "").trim();
           const newItem = {
