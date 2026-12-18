@@ -392,12 +392,27 @@
           const inP = el("input"); inP.id = "p-" + r.id; inP.value = r.portionen || "";
           grid.appendChild(field("Portionen / Menge", inP));
 
-          const photoDiv = el("div", "form-full");
-          photoDiv.appendChild(el("label", "", "Rezept-Foto (aus Mediathek oder Kamera)"));
+                  const photoDiv = el("div", "form-full");
+          photoDiv.appendChild(el("label", "", "Rezept-Foto (Datei wählen ODER Bild hier einfügen)"));
           const pBox = el("div", "photo-upload-box");
           const fileIn = el("input"); fileIn.type = "file"; fileIn.accept = "image/*";
           fileIn.onchange = function(e) { handlePhotoSelect(e.target.files[0], r); };
           pBox.appendChild(fileIn);
+
+          const pasteIn = el("input"); pasteIn.type = "text";
+          pasteIn.placeholder = "📋 Hier tippen & kopiertes Bild einsetzen...";
+          pasteIn.onpaste = function(e) {
+            const items = (e.clipboardData || window.clipboardData).items;
+            for (let i = 0; i < items.length; i++) {
+              if (items[i].type.indexOf("image") !== -1) {
+                e.preventDefault();
+                handlePhotoSelect(items[i].getAsFile(), r);
+                pasteIn.value = "Bild eingefügt ✓";
+                return;
+              }
+            }
+          };
+          pBox.appendChild(pasteIn);
 
           const prevImg = el("img"); prevImg.id = "prev-" + r.id;
           prevImg.style.width = "70px"; prevImg.style.height = "70px"; prevImg.style.objectFit = "cover"; prevImg.style.borderRadius = "8px";
@@ -411,6 +426,7 @@
           }
           photoDiv.appendChild(pBox);
           grid.appendChild(photoDiv);
+
 
           ev.appendChild(grid);
           ev.appendChild(el("label", "", "Zutaten"));
