@@ -119,7 +119,7 @@
   <header>
     <div class="header-top">
       <h1>🎄 Meine Weihnachtsrezepte</h1>
-      <button class="icon-btn" onclick="openSettings()">⚙️</button>
+      <button class="icon-btn" onclick="openModal('settingsModal')">⚙️</button>
     </div>
     <div class="search-row">
       <input type="text" id="searchInput" class="search-input" placeholder="Rezept oder Zutat suchen..." oninput="renderRecipes()" />
@@ -129,7 +129,7 @@
   </header>
 
   <div class="container">
-    <div id="statusMsg" style="text-align:center; padding:20px; color:var(--gold);"></div>
+    <div id="statusMsg" style="text-align:center; padding:25px 10px; color:var(--gold); font-size:1.05rem;"></div>
     <div id="recipeList"></div>
   </div>
 
@@ -172,380 +172,289 @@
   </div>
 
   <script>
-    const CATEGORIES = new Array(
-      { name: "Plätzchen", color: "#9a3412" },
-      { name: "Kuchen & Torten", color: "#b45309" },
-      { name: "Desserts", color: "#be185d" },
-      { name: "Marmelade & Aufstriche", color: "#7c3aed" },
-      { name: "Festtagsgerichte", color: "#15803d" },
-      { name: "Heißgetränke", color: "#b91c1c" },
-      { name: "Liköre & Drinks", color: "#c2410c" }
+    const CATS = new Array(
+      { n: "Plätzchen", c: "#9a3412" },
+      { n: "Kuchen & Torten", c: "#b45309" },
+      { n: "Desserts", c: "#be185d" },
+      { n: "Marmelade & Aufstriche", c: "#7c3aed" },
+      { n: "Festtagsgerichte", c: "#15803d" },
+      { n: "Heißgetränke", c: "#b91c1c" },
+      { n: "Liköre & Drinks", c: "#c2410c" }
     );
-
-    const RATINGS = new Array("Unbewertet", "Favorit ⭐", "War okay 👍", "Nicht mehr 👎");
+    const RATS = new Array("Unbewertet", "Favorit ⭐", "War okay 👍", "Nicht mehr 👎");
     const UNITS = new Array("g", "kg", "ml", "l", "TL", "EL", "Prise", "Pck.", "Stück", "Tasse", "Dose", "Glas");
 
-    let supabaseClient = null;
-    let recipes = new Array();
-    let activeCategory = "Alle";
-    let openCardId = null;
-    let selectedFactors = {};
+    let db = null, recipes = new Array(), activeCat = "Alle", openId = null, factors = {};
 
-    function init() {
-      renderFilterChips();
-      const url = localStorage.getItem("sb_url") || "";
-      const key = localStorage.getItem("sb_key") || "";
-      document.getElementById("sbUrlInput").value = url;
-      document.getElementById("sbKeyInput").value = key;
-
-      if (url && key) {
-        supabaseClient = window.supabase.createClient(url, key);
-        loadRecipes();
-      } else {
-        document.getElementById("statusMsg").innerHTML = "Bitte tippe oben rechts auf <b>⚙️</b> und trage deine Supabase-Zugangsdaten ein.";
-      }
-    }
-
-    function openSettings() { document.getElementById("settingsModal").classList.add("active"); }
+    function openModal(id) { document.getElementById(id).classList.add("active"); }
     function closeModal(id) { document.getElementById(id).classList.remove("active"); }
 
-    function saveSettings() {
-      const url = document.getElementById("sbUrlInput").value.trim();
-      const key = document.getElementById("sbKeyInput").value.trim();
-      localStorage.setItem("sb_url", url);
-      localStorage.setItem("sb_key", key);
-      closeModal("settingsModal");
-      if (url && key) {
-        supabaseClient = window.supabase.createClient(url, key);
+    function init() {
+      renderChips();
+      const u = localStorage.getItem("sb_url") || "";
+      const k = localStorage.getItem("sb_key") || "";
+      document.getElementById("sbUrlInput").value = u;
+      document.getElementById("sbKeyInput").value = k;
+      if (u && k && window.supabase) {
+        db = window.supabase.createClient(u, k);
         loadRecipes();
+      } else {
+        document.getElementById("statusMsg").innerHTML = "Willkommen! Tippe oben rechts auf <b>⚙️</b> und trage deine Supabase-Daten ein.";
       }
     }
 
-    function renderFilterChips() {
-      const wrap = document.getElementById("filterChips");
-      wrap.innerHTML = "";
-      const allBtn = document.createElement("button");
-      allBtn.className = activeCategory === "Alle" ? "chip active" : "chip";
-      allBtn.style.background = "#374151";
-      allBtn.textContent = "Alle";
-      allBtn.onclick = function() { setCategory("Alle"); };
-      wrap.appendChild(allBtn);
+    function saveSettings() {
+      const u = document.getElementById("sbUrlInput").value.trim();
+      const k = document.getElementById("sbKeyInput").value.trim();
+      localStorage.setItem("sb_url", u);
+      localStorage.setItem("sb_key", k);
+      closeModal("settingsModal");
+      if (u && k) { db = window.supabase.createClient(u, k); loadRecipes(); }
+    }
 
-      CATEGORIES.forEach(function(cat) {
-        const btn = document.createElement("button");
-        btn.className = activeCategory === cat.name ? "chip active" : "chip";
-        btn.style.background = cat.color;
-        btn.textContent = cat.name;
-        btn.onclick = function() { setCategory(cat.name); };
-        wrap.appendChild(btn);
+    function renderChips() {
+      const w = document.getElementById("filterChips");
+      w.innerHTML = "";
+      const all = new Array({ n: "Alle", c: "#374151" }).concat(CATS);
+      all.forEach(function(cat) {
+        const b = document.createElement("button");
+        b.className = activeCat === cat.n ? "chip active" : "chip";
+        b.style.background = cat.c;
+        b.textContent = cat.n;
+        b.onclick = function() { activeCat = cat.n; renderChips(); renderRecipes(); };
+        w.appendChild(b);
       });
     }
 
-    function setCategory(cat) { activeCategory = cat; renderFilterChips(); renderRecipes(); }
-
     async function loadRecipes() {
       document.getElementById("statusMsg").textContent = "Lade Rezepte...";
-      const res = await supabaseClient.from("rezepte").select("*").order("titel", { ascending: true });
-      if (res.error) {
-        document.getElementById("statusMsg").textContent = "Fehler beim Laden: " + res.error.message;
-        return;
-      }
+      const res = await db.from("rezepte").select("*").order("titel", { ascending: true });
+      if (res.error) { document.getElementById("statusMsg").textContent = "Fehler: " + res.error.message; return; }
       recipes = res.data || new Array();
-      document.getElementById("statusMsg").textContent = recipes.length === 0 ? "Noch keine Rezepte vorhanden. Klicke auf + Neu anlegen!" : "";
+      document.getElementById("statusMsg").textContent = recipes.length ? "" : "Noch keine Rezepte gespeichert. Tippe oben auf + Neu anlegen!";
       renderRecipes();
     }
 
     async function createNewRecipe() {
-      if (!supabaseClient) { openSettings(); return; }
-      const newRec = {
-        titel: "Neues Weihnachtsrezept",
-        portionen: "1 Blech",
-        kategorie: activeCategory === "Alle" ? "Plätzchen" : activeCategory,
-        bewertung: "Unbewertet",
-        bild_url: "",
-        zubereitung: "",
+      if (!db) { openModal("settingsModal"); return; }
+      const item = {
+        titel: "Neues Weihnachtsrezept", portionen: "1 Blech",
+        kategorie: activeCat === "Alle" ? "Plätzchen" : activeCat,
+        bewertung: "Unbewertet", bild_url: "", zubereitung: "",
         zutaten: new Array({ menge: "250", einheit: "g", name: "Mehl" })
       };
-      const res = await supabaseClient.from("rezepte").insert(new Array(newRec)).select();
-      if (res.error) { alert("Fehler beim Erstellen: " + res.error.message); return; }
-      if (res.data && res.data.length > 0) {
+      const res = await db.from("rezepte").insert(new Array(item)).select();
+      if (res.error) { alert("Fehler: " + res.error.message); return; }
+      if (res.data && res.data.length) {
         recipes.unshift(res.data[0]);
-        openCardId = res.data[0].id;
+        openId = res.data[0].id;
         document.getElementById("statusMsg").textContent = "";
         renderRecipes();
       }
     }
 
-    function getCategoryColor(name) {
-      const found = CATEGORIES.find(function(c) { return c.name === name; });
-      return found ? found.color : "#4b5563";
+    function el(tag, cls, txt) {
+      const e = document.createElement(tag);
+      if (cls) e.className = cls;
+      if (txt !== undefined) e.textContent = txt;
+      return e;
     }
 
-    function toggleCard(id) { openCardId = openCardId === id ? null : id; renderRecipes(); }
-
-    function toggleCalcSelect(event, id) {
-      event.stopPropagation();
-      if (selectedFactors[id]) { delete selectedFactors[id]; } else { selectedFactors[id] = 1; }
-      updateSelectedCount();
-      renderRecipes();
-    }
-
-    function updateSelectedCount() {
-      const count = Object.keys(selectedFactors).length;
-      document.getElementById("selectedCount").textContent = count + (count === 1 ? " Rezept" : " Rezepte");
+    function field(lbl, inputEl, full) {
+      const d = el("div", full ? "form-full" : "");
+      d.appendChild(el("label", "", lbl));
+      d.appendChild(inputEl);
+      return d;
     }
     function renderRecipes() {
       const list = document.getElementById("recipeList");
       list.innerHTML = "";
-      const query = document.getElementById("searchInput").value.toLowerCase().trim();
+      const q = document.getElementById("searchInput").value.toLowerCase().trim();
 
-      const filtered = recipes.filter(function(r) {
-        const matchCat = activeCategory === "Alle" || r.kategorie === activeCategory;
-        const ingText = (r.zutaten || new Array()).map(function(z) { return z.name || ""; }).join(" ").toLowerCase();
-        const matchSearch = !query || (r.titel || "").toLowerCase().includes(query) || ingText.includes(query);
-        return matchCat && matchSearch;
-      });
+      recipes.filter(function(r) {
+        const mc = activeCat === "Alle" || r.kategorie === activeCat;
+        const it = (r.zutaten || new Array()).map(function(z) { return z.name || ""; }).join(" ").toLowerCase();
+        return mc && (!q || (r.titel || "").toLowerCase().includes(q) || it.includes(q));
+      }).forEach(function(r) {
+        const isOpen = openId === r.id, isChk = !!factors[r.id];
+        const catObj = CATS.find(function(c) { return c.n === r.kategorie; });
+        const card = el("div", "card" + (isOpen ? " open" : "") + (isChk ? " selected-calc" : ""));
 
-      filtered.forEach(function(r) {
-        const isOpen = openCardId === r.id;
-        const isChecked = !!selectedFactors[r.id];
-        const catColor = getCategoryColor(r.kategorie);
+        const hd = el("div", "card-header");
+        hd.onclick = function() { openId = isOpen ? null : r.id; renderRecipes(); };
 
-        const card = document.createElement("div");
-        card.className = "card" + (isOpen ? " open" : "") + (isChecked ? " selected-calc" : "");
-
-        const header = document.createElement("div");
-        header.className = "card-header";
-        header.onclick = function() { toggleCard(r.id); };
-
-        const cb = document.createElement("input");
-        cb.type = "checkbox";
-        cb.className = "calc-check";
-        cb.checked = isChecked;
-        cb.onclick = function(ev) { toggleCalcSelect(ev, r.id); };
-        header.appendChild(cb);
+        const cb = el("input", "calc-check"); cb.type = "checkbox"; cb.checked = isChk;
+        cb.onclick = function(e) {
+          e.stopPropagation();
+          if (factors[r.id]) delete factors[r.id]; else factors[r.id] = 1;
+          const cnt = Object.keys(factors).length;
+          document.getElementById("selectedCount").textContent = cnt + (cnt === 1 ? " Rezept" : " Rezepte");
+          renderRecipes();
+        };
+        hd.appendChild(cb);
 
         if (r.bild_url) {
-          const img = document.createElement("img");
-          img.src = r.bild_url;
-          img.className = "card-thumb";
+          const img = el("img", "card-thumb"); img.src = r.bild_url;
           img.onerror = function() { this.style.display = "none"; };
-          header.appendChild(img);
+          hd.appendChild(img);
         } else {
-          const thumb = document.createElement("div");
-          thumb.className = "card-thumb";
-          thumb.textContent = "🍪";
-          header.appendChild(thumb);
+          hd.appendChild(el("div", "card-thumb", "🍪"));
         }
 
-        const info = document.createElement("div");
-        info.className = "card-info";
-
-        const titleDiv = document.createElement("div");
-        titleDiv.className = "card-title";
-        titleDiv.textContent = r.titel || "Ohne Titel";
-        info.appendChild(titleDiv);
-
-        const badgeRow = document.createElement("div");
-        badgeRow.className = "badge-row";
-
-        const catBadge = document.createElement("span");
-        catBadge.className = "mini-badge";
-        catBadge.style.background = catColor;
-        catBadge.textContent = r.kategorie || "Plätzchen";
-        badgeRow.appendChild(catBadge);
-
-        const portBadge = document.createElement("span");
-        portBadge.className = "rating-badge";
-        portBadge.textContent = r.portionen || "";
-        badgeRow.appendChild(portBadge);
-
-        const ratBadge = document.createElement("span");
-        ratBadge.className = "rating-badge";
-        ratBadge.textContent = r.bewertung || "Unbewertet";
-        badgeRow.appendChild(ratBadge);
-
-        info.appendChild(badgeRow);
-        header.appendChild(info);
-
-        const arrow = document.createElement("div");
-        arrow.style.fontSize = "1.1rem";
-        arrow.style.color = "var(--text-muted)";
-        arrow.textContent = isOpen ? "▲" : "▼";
-        header.appendChild(arrow);
-
-        card.appendChild(header);
+        const info = el("div", "card-info");
+        info.appendChild(el("div", "card-title", r.titel || "Ohne Titel"));
+        const br = el("div", "badge-row");
+        const mb = el("span", "mini-badge", r.kategorie || "Plätzchen");
+        mb.style.background = catObj ? catObj.c : "#4b5563";
+        br.appendChild(mb);
+        if (r.portionen) br.appendChild(el("span", "rating-badge", r.portionen));
+        br.appendChild(el("span", "rating-badge", r.bewertung || "Unbewertet"));
+        info.appendChild(br);
+        hd.appendChild(info);
+        hd.appendChild(el("div", "", isOpen ? "▲" : "▼"));
+        card.appendChild(hd);
 
         if (isOpen) {
-          const body = document.createElement("div");
-          body.className = "card-body";
-          body.style.display = "block";
+          const body = el("div", "card-body"); body.style.display = "block";
+          const grid = el("div", "form-grid");
 
-          const grid = document.createElement("div");
-          grid.className = "form-grid";
+          const inT = el("input"); inT.id = "t-" + r.id; inT.value = r.titel || "";
+          grid.appendChild(field("Rezept-Titel", inT, true));
 
-          const fTitle = document.createElement("div");
-          fTitle.className = "form-full";
-          const lblTitle = document.createElement("label");
-          lblTitle.textContent = "Rezept-Titel";
-          fTitle.appendChild(lblTitle);
-          const inTitle = document.createElement("input");
-          inTitle.type = "text";
-          inTitle.id = "titel-" + r.id;
-          inTitle.value = r.titel || "";
-          fTitle.appendChild(inTitle);
-          grid.appendChild(fTitle);
+          const selK = el("select"); selK.id = "k-" + r.id;
+          CATS.forEach(function(c) { const o = el("option", "", c.n); o.value = c.n; if (r.kategorie === c.n) o.selected = true; selK.appendChild(o); });
+          grid.appendChild(field("Kategorie", selK));
 
-          const fKat = document.createElement("div");
-          const lblKat = document.createElement("label");
-          lblKat.textContent = "Kategorie";
-          fKat.appendChild(lblKat);
-          const selKat = document.createElement("select");
-          selKat.id = "kat-" + r.id;
-          CATEGORIES.forEach(function(c) {
-            const opt = document.createElement("option");
-            opt.value = c.name;
-            opt.textContent = c.name;
-            if (r.kategorie === c.name) opt.selected = true;
-            selKat.appendChild(opt);
-          });
-          fKat.appendChild(selKat);
-          grid.appendChild(fKat);
+          const inP = el("input"); inP.id = "p-" + r.id; inP.value = r.portionen || "";
+          grid.appendChild(field("Portionen / Menge", inP));
 
-          const fPort = document.createElement("div");
-          const lblPort = document.createElement("label");
-          lblPort.textContent = "Portionen / Menge";
-          fPort.appendChild(lblPort);
-          const inPort = document.createElement("input");
-          inPort.type = "text";
-          inPort.id = "port-" + r.id;
-          inPort.value = r.portionen || "";
-          fPort.appendChild(inPort);
-          grid.appendChild(fPort);
+          const selB = el("select"); selB.id = "b-" + r.id;
+          RATS.forEach(function(rt) { const o = el("option", "", rt); o.value = rt; if (r.bewertung === rt) o.selected = true; selB.appendChild(o); });
+          grid.appendChild(field("Bewertung", selB));
 
-          const fBew = document.createElement("div");
-          const lblBew = document.createElement("label");
-          lblBew.textContent = "Bewertung";
-          fBew.appendChild(lblBew);
-          const selBew = document.createElement("select");
-          selBew.id = "bew-" + r.id;
-          RATINGS.forEach(function(rt) {
-            const opt = document.createElement("option");
-            opt.value = rt;
-            opt.textContent = rt;
-            if (r.bewertung === rt) opt.selected = true;
-            selBew.appendChild(opt);
-          });
-          fBew.appendChild(selBew);
-          grid.appendChild(fBew);
-
-          const fBild = document.createElement("div");
-          const lblBild = document.createElement("label");
-          lblBild.textContent = "Bild-Link (URL)";
-          fBild.appendChild(lblBild);
-          const inBild = document.createElement("input");
-          inBild.type = "text";
-          inBild.id = "bild-" + r.id;
-          inBild.placeholder = "https://...";
-          inBild.value = r.bild_url || "";
-          fBild.appendChild(inBild);
-          grid.appendChild(fBild);
+          const inImg = el("input"); inImg.id = "i-" + r.id; inImg.value = r.bild_url || ""; inImg.placeholder = "https://...";
+          grid.appendChild(field("Bild-Link (URL)", inImg));
 
           body.appendChild(grid);
+          body.appendChild(el("label", "", "Zutaten"));
 
-          const ingWrap = document.createElement("div");
-          ingWrap.style.marginBottom = "12px";
-          const lblZut = document.createElement("label");
-          lblZut.textContent = "Zutaten";
-          ingWrap.appendChild(lblZut);
-
-          const zutatenList = Array.isArray(r.zutaten) ? r.zutaten : new Array();
-          zutatenList.forEach(function(z, idx) {
-            const row = document.createElement("div");
-            row.className = "ing-row";
-
-            const inMenge = document.createElement("input");
-            inMenge.type = "text";
-            inMenge.placeholder = "Menge";
-            inMenge.value = z.menge || "";
-            inMenge.onchange = function() { updateIng(r.id, idx, "menge", this.value); };
-            row.appendChild(inMenge);
-
-            const selUnit = document.createElement("select");
-            UNITS.forEach(function(u) {
-              const opt = document.createElement("option");
-              opt.value = u;
-              opt.textContent = u;
-              if (z.einheit === u) opt.selected = true;
-              selUnit.appendChild(opt);
-            });
-            selUnit.onchange = function() { updateIng(r.id, idx, "einheit", this.value); };
-            row.appendChild(selUnit);
-
-            const inName = document.createElement("input");
-            inName.type = "text";
-            inName.placeholder = "Zutat";
-            inName.value = z.name || "";
-            inName.onchange = function() { updateIng(r.id, idx, "name", this.value); };
-            row.appendChild(inName);
-
-            const btnDel = document.createElement("button");
-            btnDel.className = "btn-del-row";
-            btnDel.textContent = "✕";
-            btnDel.onclick = function() { removeIng(r.id, idx); };
-            row.appendChild(btnDel);
-
-            ingWrap.appendChild(row);
+          const zList = Array.isArray(r.zutaten) ? r.zutaten : new Array();
+          zList.forEach(function(z, idx) {
+            const row = el("div", "ing-row");
+            const mIn = el("input"); mIn.placeholder = "Menge"; mIn.value = z.menge || "";
+            mIn.onchange = function() { r.zutaten[idx].menge = this.value; };
+            const uSel = el("select");
+            UNITS.forEach(function(u) { const o = el("option", "", u); o.value = u; if (z.einheit === u) o.selected = true; uSel.appendChild(o); });
+            uSel.onchange = function() { r.zutaten[idx].einheit = this.value; };
+            const nIn = el("input"); nIn.placeholder = "Zutat"; nIn.value = z.name || "";
+            nIn.onchange = function() { r.zutaten[idx].name = this.value; };
+            const delB = el("button", "btn-del-row", "✕");
+            delB.onclick = function() { r.zutaten.splice(idx, 1); renderRecipes(); };
+            row.appendChild(mIn); row.appendChild(uSel); row.appendChild(nIn); row.appendChild(delB);
+            body.appendChild(row);
           });
 
-          const btnAddIng = document.createElement("button");
-          btnAddIng.className = "btn-small";
-          btnAddIng.style.marginTop = "4px";
-          btnAddIng.textContent = "+ Zutat hinzufügen";
-          btnAddIng.onclick = function() { addIng(r.id); };
-          ingWrap.appendChild(btnAddIng);
+          const addB = el("button", "btn-small", "+ Zutat hinzufügen");
+          addB.style.margin = "4px 0 12px 0";
+          addB.onclick = function() { if (!Array.isArray(r.zutaten)) r.zutaten = new Array(); r.zutaten.push({ menge: "", einheit: "g", name: "" }); renderRecipes(); };
+          body.appendChild(addB);
 
-          body.appendChild(ingWrap);
+          const zTxt = el("textarea"); zTxt.id = "z-" + r.id; zTxt.value = r.zubereitung || ""; zTxt.placeholder = "Zubereitung & Notizen...";
+          body.appendChild(field("Zubereitung & Notizen", zTxt, true));
 
-          const zubWrap = document.createElement("div");
-          const lblZub = document.createElement("label");
-          lblZub.textContent = "Zubereitung & Notizen";
-          zubWrap.appendChild(lblZub);
-          const txtZub = document.createElement("textarea");
-          txtZub.id = "zub-" + r.id;
-          txtZub.placeholder = "Backzeit, Temperatur, Tipps...";
-          txtZub.value = r.zubereitung || "";
-          zubWrap.appendChild(txtZub);
-          body.appendChild(zubWrap);
-
-          const actBar = document.createElement("div");
-          actBar.className = "action-bar";
-
-          const btnSave = document.createElement("button");
-          btnSave.className = "btn-save";
-          btnSave.textContent = "💾 Speichern";
-          btnSave.onclick = function() { saveRecipe(r.id); };
-          actBar.appendChild(btnSave);
-
-          const btnDelete = document.createElement("button");
-          btnDelete.className = "btn-delete";
-          btnDelete.textContent = "🗑️ Löschen";
-          btnDelete.onclick = function() { deleteRecipe(r.id); };
-          actBar.appendChild(btnDelete);
-
-          body.appendChild(actBar);
+          const bar = el("div", "action-bar");
+          const sBtn = el("button", "btn-save", "💾 Speichern");
+          sBtn.onclick = async function() {
+            const upd = {
+              titel: document.getElementById("t-" + r.id).value.trim(),
+              kategorie: document.getElementById("k-" + r.id).value,
+              portionen: document.getElementById("p-" + r.id).value.trim(),
+              bewertung: document.getElementById("b-" + r.id).value,
+              bild_url: document.getElementById("i-" + r.id).value.trim(),
+              zubereitung: document.getElementById("z-" + r.id).value,
+              zutaten: r.zutaten
+            };
+            const res = await db.from("rezepte").update(upd).eq("id", r.id);
+            if (res.error) { alert("Fehler: " + res.error.message); return; }
+            Object.assign(r, upd); openId = null; renderRecipes();
+          };
+          const dBtn = el("button", "btn-delete", "🗑️ Löschen");
+          dBtn.onclick = async function() {
+            if (!confirm("Rezept löschen?")) return;
+            const res = await db.from("rezepte").delete().eq("id", r.id);
+            if (res.error) { alert("Fehler: " + res.error.message); return; }
+            recipes = recipes.filter(function(x) { return x.id !== r.id; });
+            delete factors[r.id];
+            const cnt = Object.keys(factors).length;
+            document.getElementById("selectedCount").textContent = cnt + (cnt === 1 ? " Rezept" : " Rezepte");
+            renderRecipes();
+          };
+          bar.appendChild(sBtn); bar.appendChild(dBtn);
+          body.appendChild(bar);
           card.appendChild(body);
         }
-
         list.appendChild(card);
       });
     }
 
-    function updateIng(id, idx, field, val) {
-      const rec = recipes.find(function(r) { return r.id === id; });
-      if (rec && rec.zutaten[idx]) { rec.zutaten[idx][field] = val; }
+    function openCalculator() {
+      if (!Object.keys(factors).length) { alert("Bitte hake zuerst links mindestens ein Rezept an."); return; }
+      renderCalculator();
+      openModal("calcModal");
     }
 
-    function addIng(id) {
-      const rec = recipes.find(function(r) { return r.id === id; });
-      if (rec) {
+    function renderCalculator() {
+      const lEl = document.getElementById("calcSelectedList");
+      const sEl = document.getElementById("shoppingListOutput");
+      lEl.innerHTML = ""; sEl.innerHTML = "";
+      let totals = {};
+
+      Object.keys(factors).forEach(function(id) {
+        const r = recipes.find(function(x) { return x.id === id; });
+        if (!r) return;
+        const f = factors[id];
+        const row = el("div", "calc-item");
+        const left = el("div");
+        left.appendChild(el("strong", "", r.titel));
+        const sub = el("div", "", r.portionen || ""); sub.style.fontSize = "0.78rem"; sub.style.color = "var(--text-muted)";
+        left.appendChild(sub);
+
+        const ctrl = el("div", "factor-controls");
+        const mB = el("button", "factor-btn", "-");
+        mB.onclick = function() { factors[id] = Math.max(0.5, Math.round((f - 0.5) * 10) / 10); renderCalculator(); };
+        const fT = el("strong", "", f + "×"); fT.style.minWidth = "38px"; fT.style.textAlign = "center";
+        const pB = el("button", "factor-btn", "+");
+        pB.onclick = function() { factors[id] = Math.round((f + 0.5) * 10) / 10; renderCalculator(); };
+        ctrl.appendChild(mB); ctrl.appendChild(fT); ctrl.appendChild(pB);
+        row.appendChild(left); row.appendChild(ctrl);
+        lEl.appendChild(row);
+
+        (r.zutaten || new Array()).forEach(function(z) {
+          const nm = (z.name || "").trim(); if (!nm) return;
+          const un = (z.einheit || "").trim();
+          const num = parseFloat(String(z.menge || "0").replace(",", ".")) || 0;
+          const key = nm.toLowerCase() + "|" + un;
+          if (!totals[key]) totals[key] = { n: nm, u: un, a: 0 };
+          totals[key].a += num * f;
+        });
+      });
+
+      const keys = Object.keys(totals).sort();
+      if (!keys.length) { sEl.textContent = "Keine Zutaten eingetragen."; return; }
+      keys.forEach(function(k) {
+        const it = totals[k];
+        const amt = it.a > 0 ? Math.round(it.a * 100) / 100 : "";
+        const lbl = el("label", "shop-row");
+        const chk = el("input"); chk.type = "checkbox"; chk.style.width = "20px"; chk.style.height = "20px";
+        const sp = el("span");
+        sp.appendChild(el("strong", "", (amt + " " + it.u).trim() + " "));
+        sp.appendChild(document.createTextNode(it.n));
+        lbl.appendChild(chk); lbl.appendChild(sp);
+        sEl.appendChild(lbl);
+      });
+    }
+
+    init();
+  </script>
+</body>
+</html>
