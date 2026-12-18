@@ -186,7 +186,8 @@
       { n: "Heißgetränke", c: "#b91c1c" },
       { n: "Liköre & Drinks", c: "#c2410c" }
     );
-    const UNITS = new Array("g", "kg", "ml", "l", "TL", "EL", "Prise", "Pck.", "Stück", "Tasse", "Dose", "Glas");
+    const UNITS = new Array("", "g", "kg", "ml", "l", "TL", "EL", "Prise", "Pck.", "Stück", "Tasse", "Dose", "Glas");
+
 
     let db = null, recipes = new Array(), activeCat = "Alle", openId = null, editId = null, factors = {};
 
@@ -300,7 +301,10 @@
         const mc = activeCat === "Alle" || r.kategorie === activeCat;
         const it = (r.zutaten || new Array()).map(function(z) { return z.name || ""; }).join(" ").toLowerCase();
         return mc && (!q || (r.titel || "").toLowerCase().includes(q) || it.includes(q));
+      }).sort(function(a, b) {
+        return (a.titel || "").localeCompare(b.titel || "", "de", { sensitivity: "base" });
       }).forEach(function(r) {
+
         const isOpen = openId === r.id;
         const isEdit = editId === r.id;
         const isChk = !!factors[r.id];
