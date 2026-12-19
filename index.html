@@ -71,44 +71,44 @@
 
 
 
-    header {
-      background: linear-gradient(180deg, #fffdf7 0%, var(--header-bg) 100%);
+        header {
+      background: linear-gradient(180deg, #8b1818 0%, #6d1010 100%);
       padding: 16px 16px 14px 16px;
-      border-top: 3px solid var(--red);
-      border-bottom: 2px solid var(--gold);
-      box-shadow: 0 3px 12px rgba(41, 29, 24, 0.09);
+      border-top: 2px solid var(--gold-light);
+      border-bottom: 3px solid var(--gold);
+      box-shadow: 0 4px 14px rgba(41, 29, 24, 0.22);
       position: sticky; top: 0; z-index: 50;
     }
     .header-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
     .title-wrap { display: flex; align-items: center; gap: 11px; }
     .app-logo {
-      width: 40px; height: 40px; border-radius: 11px; object-fit: cover;
-      border: 2px solid var(--gold);
-      box-shadow: 0 2px 6px rgba(153, 27, 27, 0.22);
+      width: 42px; height: 42px; border-radius: 11px; object-fit: cover;
+      border: 2px solid var(--gold-light);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
       flex-shrink: 0;
     }
-    h1 { margin: 0; font-size: 1.4rem; color: var(--red); font-family: Georgia, serif; }
+    h1 { margin: 0; font-size: 1.42rem; color: #fff6dc; font-family: Georgia, serif; text-shadow: 0 1px 3px rgba(0,0,0,0.3); }
     .icon-btn {
-      background: var(--gold-soft); border: 1px solid var(--gold);
-      color: var(--text-dark); border-radius: 10px; padding: 7px 11px; font-size: 1.1rem; cursor: pointer;
+      background: rgba(255, 246, 220, 0.14); border: 1px solid var(--gold-light);
+      color: #fff6dc; border-radius: 10px; padding: 7px 11px; font-size: 1.1rem; cursor: pointer;
     }
     .search-row { display: flex; gap: 8px; margin-bottom: 12px; }
     .search-input {
-      flex: 1; padding: 10px 14px; border-radius: 10px; border: 1px solid #d6c5ab;
-      background: #fff; color: var(--text-dark); font-size: 1rem;
+      flex: 1; padding: 10px 14px; border-radius: 10px; border: 1.5px solid var(--gold);
+      background: #fffdf8; color: var(--text-dark); font-size: 1rem;
     }
     .btn-primary {
-      background: linear-gradient(180deg, var(--red) 0%, var(--red-deep) 100%);
-      color: #fff; border: 1px solid #6b1111; border-radius: 10px;
-      padding: 0 16px; font-weight: 600; font-size: 0.95rem; cursor: pointer; white-space: nowrap;
-      box-shadow: 0 2px 5px rgba(122, 20, 20, 0.18);
+      background: linear-gradient(180deg, #e5be53 0%, #c59624 100%);
+      color: #2b180a; border: 1px solid #f7dfa0; border-radius: 10px;
+      padding: 0 16px; font-weight: 700; font-size: 0.95rem; cursor: pointer; white-space: nowrap;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.22);
     }
     .filter-wrap { display: flex; flex-wrap: wrap; gap: 6px; }
     .chip {
-      border: none; border-radius: 20px; padding: 6px 12px; font-size: 0.82rem;
-      font-weight: 600; color: #fff; cursor: pointer; opacity: 0.55; transition: all 0.15s;
+      border: 1px solid rgba(255, 246, 220, 0.45); border-radius: 20px; padding: 6px 12px; font-size: 0.82rem;
+      font-weight: 600; color: #fff; cursor: pointer; opacity: 0.72; transition: all 0.15s;
     }
-    .chip.active { opacity: 1; box-shadow: 0 2px 6px rgba(0,0,0,0.2); transform: scale(1.03); }
+    .chip.active { opacity: 1; border-color: #fff6dc; box-shadow: 0 2px 8px rgba(0,0,0,0.35); transform: scale(1.04); }
 
         .container {
       max-width: 920px;
@@ -167,7 +167,8 @@
     .btn-save { flex: 1; background: #15803d; color: #fff; border: none; border-radius: 10px; padding: 11px; font-weight: 700; font-size: 0.95rem; cursor: pointer; }
     .btn-cancel { background: #e5e7eb; color: #374151; border: none; border-radius: 10px; padding: 11px 14px; font-weight: 600; cursor: pointer; }
     .btn-delete { background: #fee2e2; color: var(--red); border: 1px solid #f87171; border-radius: 10px; padding: 11px 14px; font-weight: 600; cursor: pointer; }
-    .bottom-bar { position: fixed; bottom: 0; left: 0; right: 0; background: var(--header-bg); border-top: 2px solid var(--gold); padding: 11px 16px; display: flex; justify-content: space-between; align-items: center; z-index: 60; box-shadow: 0 -3px 10px rgba(41, 29, 24, 0.08); }
+    .bottom-bar { position: fixed; bottom: 0; left: 0; right: 0; background: linear-gradient(180deg, #7d1515 0%, #630e0e 100%); border-top: 3px solid var(--gold); padding: 11px 16px; display: flex; justify-content: space-between; align-items: center; z-index: 60; box-shadow: 0 -4px 14px rgba(41, 29, 24, 0.22); }
+
     .modal { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.65); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 100; }
     .modal.active { display: flex; }
     .modal-box { background: var(--header-bg); color: var(--text-dark); width: 100%; max-width: 600px; max-height: 88vh; overflow-y: auto; border-radius: 16px; border: 2px solid var(--gold); padding: 18px; }
@@ -219,11 +220,12 @@
 
   <div class="bottom-bar">
     <div>
-      <strong style="color:var(--red);" id="selectedCount">0 Rezepte</strong>
-      <div style="font-size:0.78rem; color:var(--text-muted);">für Zutaten-Rechner gewählt</div>
+      <strong style="color:#ffe49e;" id="selectedCount">0 Rezepte</strong>
+      <div style="font-size:0.78rem; color:#f3dec2;">für Zutaten-Rechner gewählt</div>
     </div>
     <button class="btn-primary" style="padding:10px 16px;" onclick="openCalculator()">🧮 Zutaten-Rechner</button>
   </div>
+
 
   <div class="modal" id="settingsModal">
     <div class="modal-box">
