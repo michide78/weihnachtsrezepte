@@ -40,22 +40,34 @@
       min-height: 100vh;
       position: relative;
     }
-        .snow-deco {
+    .snow-deco {
       position: fixed;
       inset: 0;
       pointer-events: none;
       z-index: 1;
+      overflow: hidden;
       background-image:
-        radial-gradient(circle at 22px 26px, rgba(184, 134, 27, 0.52) 3px, transparent 4px),
-        radial-gradient(circle at 74px 66px, rgba(184, 134, 27, 0.44) 2.5px, transparent 3.5px),
-        radial-gradient(circle at 48px 94px, rgba(153, 27, 27, 0.34) 2.5px, transparent 3.5px),
-        conic-gradient(from 45deg at 50% 50%, rgba(184, 134, 27, 0.42) 0deg 90deg, transparent 90deg 180deg, rgba(184, 134, 27, 0.42) 180deg 270deg, transparent 270deg 360deg),
-        conic-gradient(from 45deg at 50% 50%, rgba(153, 27, 27, 0.28) 0deg 90deg, transparent 90deg 180deg, rgba(153, 27, 27, 0.28) 180deg 270deg, transparent 270deg 360deg);
-      background-size: 110px 110px, 110px 110px, 110px 110px, 16px 16px, 12px 12px;
-      background-position: 0 0, 14px 20px, 32px 12px, 55px 35px, 18px 78px;
-      background-repeat: repeat, repeat, repeat, repeat, repeat;
+        radial-gradient(circle at 24px 32px, rgba(184, 134, 27, 0.34) 3px, transparent 4px),
+        radial-gradient(circle at 86px 74px, rgba(153, 27, 27, 0.24) 2.5px, transparent 3.5px),
+        radial-gradient(circle at 52px 118px, rgba(184, 134, 27, 0.26) 2px, transparent 3px);
+      background-size: 130px 140px;
     }
-    .snow-deco span { display: none; }
+    .snow-deco span {
+      display: block;
+      position: absolute;
+      line-height: 1;
+      user-select: none;
+      font-variant-emoji: text;
+    }
+    .sf1 { top: 185px; left: 2.2%; font-size: 2.3rem; color: rgba(184, 134, 27, 0.42); }
+    .sf2 { top: 335px; left: 5.8%; font-size: 1.5rem; color: rgba(153, 27, 27, 0.32); }
+    .sf3 { top: 495px; left: 1.8%; font-size: 2.0rem; color: rgba(184, 134, 27, 0.38); }
+    .sf4 { top: 635px; left: 5.2%; font-size: 1.6rem; color: rgba(184, 134, 27, 0.35); }
+    .sf5 { top: 205px; right: 5.4%; font-size: 1.7rem; color: rgba(153, 27, 27, 0.32); }
+    .sf6 { top: 365px; right: 2.0%; font-size: 2.4rem; color: rgba(184, 134, 27, 0.42); }
+    .sf7 { top: 525px; right: 5.6%; font-size: 1.5rem; color: rgba(184, 134, 27, 0.36); }
+    .sf8 { top: 660px; right: 2.2%; font-size: 2.1rem; color: rgba(153, 27, 27, 0.30); }
+
 
 
 
@@ -170,12 +182,15 @@
 </head>
 <body>
     <div class="snow-deco" aria-hidden="true">
-    <span class="sf1">❄</span>
-    <span class="sf2">❅</span>
-    <span class="sf3">❆</span>
-    <span class="sf4">❅</span>
-    <span class="sf5">❄</span>
-    <span class="sf6">❆</span>
+    <span class="sf1">✦</span>
+    <span class="sf2">✧</span>
+    <span class="sf3">✦</span>
+    <span class="sf4">✧</span>
+    <span class="sf5">✧</span>
+    <span class="sf6">✦</span>
+    <span class="sf7">✦</span>
+    <span class="sf8">✧</span>
+
   </div>
 
   <header>
