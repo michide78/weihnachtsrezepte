@@ -40,21 +40,23 @@
       min-height: 100vh;
       position: relative;
     }
-    .snow-deco {
+        .snow-deco {
       position: fixed;
       inset: 0;
       pointer-events: none;
       z-index: 1;
       background-image:
-        radial-gradient(circle at 20px 24px, rgba(200, 157, 42, 0.32) 2px, transparent 2.5px),
-        radial-gradient(circle at 68px 58px, rgba(200, 157, 42, 0.24) 1.5px, transparent 2px),
-        radial-gradient(circle at 46px 86px, rgba(153, 27, 27, 0.16) 1.5px, transparent 2px),
-        linear-gradient(90deg, transparent 48.5%, rgba(200, 157, 42, 0.26) 49.5%, rgba(200, 157, 42, 0.26) 50.5%, transparent 51.5%),
-        linear-gradient(0deg, transparent 48.5%, rgba(200, 157, 42, 0.26) 49.5%, rgba(200, 157, 42, 0.26) 50.5%, transparent 51.5%);
-      background-size: 96px 96px, 96px 96px, 96px 96px, 18px 18px, 18px 18px;
-      background-position: 0 0, 12px 18px, 30px 10px, 39px 39px, 39px 39px;
+        radial-gradient(circle at 22px 26px, rgba(184, 134, 27, 0.52) 3px, transparent 4px),
+        radial-gradient(circle at 74px 66px, rgba(184, 134, 27, 0.44) 2.5px, transparent 3.5px),
+        radial-gradient(circle at 48px 94px, rgba(153, 27, 27, 0.34) 2.5px, transparent 3.5px),
+        conic-gradient(from 45deg at 50% 50%, rgba(184, 134, 27, 0.42) 0deg 90deg, transparent 90deg 180deg, rgba(184, 134, 27, 0.42) 180deg 270deg, transparent 270deg 360deg),
+        conic-gradient(from 45deg at 50% 50%, rgba(153, 27, 27, 0.28) 0deg 90deg, transparent 90deg 180deg, rgba(153, 27, 27, 0.28) 180deg 270deg, transparent 270deg 360deg);
+      background-size: 110px 110px, 110px 110px, 110px 110px, 16px 16px, 12px 12px;
+      background-position: 0 0, 14px 20px, 32px 12px, 55px 35px, 18px 78px;
+      background-repeat: repeat, repeat, repeat, repeat, repeat;
     }
     .snow-deco span { display: none; }
+
 
 
     header {
