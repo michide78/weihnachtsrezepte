@@ -475,15 +475,19 @@
           const ev = el("div", "edit-view");
           const grid = el("div", "form-grid");
 
-          const inT = el("input"); inT.id = "t-" + r.id; inT.value = r.titel || "";
-          grid.appendChild(field("Rezept-Titel", inT, true));
+                const inT = el("input"); inT.id = "t-" + r.id; inT.value = r.titel || "";
+      inT.oninput = function() { r.titel = this.value; };
+      grid.appendChild(field("Rezept-Titel", inT, true));
 
-          const selK = el("select"); selK.id = "k-" + r.id;
-          CATS.forEach(function(c) { const o = el("option", "", c.n); o.value = c.n; if (r.kategorie === c.n) o.selected = true; selK.appendChild(o); });
-          grid.appendChild(field("Kategorie", selK));
+      const selK = el("select"); selK.id = "k-" + r.id;
+      CATS.forEach(function(c) { const o = el("option", "", c.n); o.value = c.n; if (r.kategorie === c.n) o.selected = true; selK.appendChild(o); });
+      selK.onchange = function() { r.kategorie = this.value; };
+      grid.appendChild(field("Kategorie", selK));
 
-          const inP = el("input"); inP.id = "p-" + r.id; inP.value = r.portionen || "";
-          grid.appendChild(field("Portionen / Menge", inP));
+      const inP = el("input"); inP.id = "p-" + r.id; inP.value = r.portionen || "";
+      inP.oninput = function() { r.portionen = this.value; };
+      grid.appendChild(field("Portionen / Menge", inP));
+
 
                   const photoDiv = el("div", "form-full");
           photoDiv.appendChild(el("label", "", "Rezept-Foto (Datei wählen ODER Bild hier einfügen)"));
