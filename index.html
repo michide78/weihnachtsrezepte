@@ -268,7 +268,8 @@
       { n: "Heißgetränke", c: "#b91c1c" },
       { n: "Liköre & Drinks", c: "#c2410c" }
     );
-    const UNITS = new Array("", "g", "kg", "ml", "l", "TL", "EL", "Prise", "Pck.", "Stück", "Tasse", "Dose", "Glas");
+    const UNITS = new Array("", "g", "kg", "ml", "l", "TL", "EL", "Prise", "Pck.", "Beutel", "Stück", "Tasse", "Dose", "Glas");
+
 
 
     let db = null, recipes = new Array(), activeCat = "Alle", openId = null, editId = null, factors = {};
@@ -545,6 +546,8 @@
           ev.appendChild(addB);
 
           const zTxt = el("textarea"); zTxt.id = "z-" + r.id; zTxt.value = r.zubereitung || ""; zTxt.placeholder = "Zubereitung & Notizen...";
+                zTxt.oninput = function() { r.zubereitung = this.value; };
+
           ev.appendChild(field("Zubereitung & Notizen", zTxt, true));
 
           const bar = el("div", "action-bar");
