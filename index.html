@@ -260,6 +260,7 @@
 
   <script>
     const CATS = new Array(
+      { n: "⭐ Nächstes Jahr", c: "#b45309", special: true },
       { n: "Plätzchen", c: "#9a3412" },
       { n: "Kuchen & Torten", c: "#b45309" },
       { n: "Desserts", c: "#be185d" },
@@ -268,6 +269,7 @@
       { n: "Heißgetränke", c: "#b91c1c" },
       { n: "Liköre & Drinks", c: "#c2410c" }
     );
+
     const UNITS = new Array("", "g", "kg", "ml", "l", "TL", "EL", "Prise", "Msp.", "Pck.", "Beutel", "Stück", "Tasse", "Dose", "Glas");
 
 
@@ -381,13 +383,14 @@
       list.innerHTML = "";
       const q = document.getElementById("searchInput").value.toLowerCase().trim();
 
-      recipes.filter(function(r) {
-        const mc = activeCat === "Alle" || r.kategorie === activeCat;
+            recipes.filter(function(r) {
+        const mc = activeCat === "Alle" || (activeCat === "⭐ Nächstes Jahr" ? !!r.merkzettel : r.kategorie === activeCat);
         const it = (r.zutaten || new Array()).map(function(z) { return z.name || ""; }).join(" ").toLowerCase();
         return mc && (!q || (r.titel || "").toLowerCase().includes(q) || it.includes(q));
       }).sort(function(a, b) {
         return (a.titel || "").localeCompare(b.titel || "", "de", { sensitivity: "base" });
       }).forEach(function(r) {
+
 
         const isOpen = openId === r.id;
         const isEdit = editId === r.id;
@@ -427,8 +430,21 @@
         if (r.portionen) br.appendChild(el("span", "port-badge", r.portionen));
         info.appendChild(br);
         hd.appendChild(info);
+
+        const starBtn = el("button", "", r.merkzettel ? "★" : "☆");
+        starBtn.title = "Für nächstes Jahr merken";
+        starBtn.style.cssText = "background:none; border:none; font-size:1.55rem; cursor:pointer; padding:4px 8px; line-height:1; color:" + (r.merkzettel ? "#d97706" : "#cbd5e1") + ";";
+        starBtn.onclick = async function(e) {
+          e.stopPropagation();
+          r.merkzettel = !r.merkzettel;
+          renderRecipes();
+          if (db) await db.from("rezepte").update({ merkzettel: r.merkzettel }).eq("id", r.id);
+        };
+        hd.appendChild(starBtn);
+
         hd.appendChild(el("div", "", isOpen ? "▲" : "▼"));
         card.appendChild(hd);
+
 
         if (isOpen && !isEdit) {
           const bv = el("div", "book-view");
