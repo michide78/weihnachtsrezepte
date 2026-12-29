@@ -379,6 +379,8 @@
       reader.readAsDataURL(file);
     }
     function renderRecipes() {
+        const savedY = window.scrollY;
+
       const list = document.getElementById("recipeList");
       list.innerHTML = "";
       const q = document.getElementById("searchInput").value.toLowerCase().trim();
@@ -441,6 +443,17 @@
           if (db) await db.from("rezepte").update({ merkzettel: r.merkzettel }).eq("id", r.id);
         };
         hd.appendChild(starBtn);
+                      const topEditBtn = el("button", "", "✏️");
+        topEditBtn.title = "Rezept bearbeiten";
+        topEditBtn.style.cssText = "background:none; border:none; font-size:1.15rem; cursor:pointer; padding:4px 6px;";
+        topEditBtn.onclick = function(e) {
+          e.stopPropagation();
+          openId = r.id;
+          editId = isEdit ? null : r.id;
+          renderRecipes();
+        };
+        hd.appendChild(topEditBtn);
+
 
         hd.appendChild(el("div", "", isOpen ? "▲" : "▼"));
         card.appendChild(hd);
@@ -608,6 +621,8 @@
 
         list.appendChild(card);
       });
+        window.scrollTo(0, savedY);
+
     }
 
     function openCalculator() {
