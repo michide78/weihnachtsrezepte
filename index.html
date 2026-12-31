@@ -451,6 +451,14 @@
           if (db) await db.from("rezepte").update({ merkzettel: r.merkzettel }).eq("id", r.id);
         };
         hd.appendChild(starBtn);
+              if (isEdit) {
+  const topSaveBtn = el("button", "", "💾");
+  topSaveBtn.title = "Änderungen speichern";
+  topSaveBtn.style.cssText = "background:none; border:none; font-size:18px; cursor:pointer; padding:2px 6px;";
+  topSaveBtn.onclick = function(e) { e.stopPropagation(); const b = document.getElementById("save-" + r.id); if (b) b.click(); };
+  hd.appendChild(topSaveBtn);
+}
+
                       const topEditBtn = el("button", "", "✏️");
         topEditBtn.title = "Rezept bearbeiten";
         topEditBtn.style.cssText = "background:none; border:none; font-size:1.15rem; cursor:pointer; padding:4px 6px;";
@@ -476,7 +484,38 @@
 
           const layout = el("div", "book-layout");
           const ingBox = el("div", "book-ing-box");
-          ingBox.appendChild(el("h4", "book-section-title", "Zutaten"));
+const zHead = el("div");
+zHead.style.cssText = "display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:8px;";
+const zTitle = el("h4", "book-section-title", "Zutaten");
+zTitle.style.margin = "0";
+zHead.appendChild(zTitle);
+
+const baseP = parseFloat(String(r.portionen || "2").replace(",", ".")) || 2;
+const pUnit = (String(r.portionen || "").replace(/^[\d.,\s]+/, "").trim()) || "Portionen";
+if (!r._curP) r._curP = baseP;
+const scale = r._curP / baseP;
+
+const pCtrl = el("div");
+pCtrl.style.cssText = "display:flex; align-items:center; gap:5px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:2px 6px; font-size:13px;";
+const bMinus = el("button", "", "−");
+bMinus.style.cssText = "border:none; background:#e2e8f0; border-radius:6px; width:24px; height:24px; font-weight:bold; cursor:pointer;";
+bMinus.onclick = function() { if (r._curP > 1) { r._curP = Math.max(0.5, r._curP - 1); renderRecipes(); } };
+const pLbl = el("span", "", (Number.isInteger(r._curP) ? r._curP : r._curP.toFixed(1).replace(".", ",")) + " " + pUnit);
+pLbl.style.cssText = "font-weight:600; min-width:75px; text-align:center;";
+const bPlus = el("button", "", "+");
+bPlus.style.cssText = "border:none; background:#e2e8f0; border-radius:6px; width:24px; height:24px; font-weight:bold; cursor:pointer;";
+bPlus.onclick = function() { r._curP += 1; renderRecipes(); };
+pCtrl.appendChild(bMinus); pCtrl.appendChild(pLbl); pCtrl.appendChild(bPlus);
+if (r._curP !== baseP) {
+  const bReset = el("button", "", "↺");
+  bReset.title = "Zurücksetzen";
+  bReset.style.cssText = "border:none; background:none; color:#ea580c; font-weight:bold; cursor:pointer; padding:0 4px;";
+  bReset.onclick = function() { r._curP = baseP; renderRecipes(); };
+  pCtrl.appendChild(bReset);
+}
+zHead.appendChild(pCtrl);
+ingBox.appendChild(zHead);
+
           const ul = el("ul", "book-ing-list");
 
           const zList = (r.zutaten || new Array()).filter(function(z) { return (z.name || "").trim(); });
@@ -485,7 +524,18 @@
           } else {
             zList.forEach(function(z) {
               const li = el("li");
-              const amt = ((z.menge || "") + " " + (z.einheit || "")).trim();
+const rawM = String(z.menge || "").trim();
+let num = NaN;
+if (rawM.includes("/")) { const p = rawM.split("/"); num = parseFloat(p[0]) / parseFloat(p[1]); }
+else { num = parseFloat(rawM.replace(",", ".")); }
+const scaledNum = !isNaN(num) ? Math.round(num * scale * 100) / 100 : NaN;
+const dispMenge = !isNaN(scaledNum) ? (Number.isInteger(scaledNum) ? String(scaledNum) : String(scaledNum).replace(".", ",")) : rawM;
+const PLURAL = { "Zweig": "Zweige", "Stiel": "Stiele", "Stange": "Stangen", "Scheibe": "Scheiben", "Zehe": "Zehen", "Blatt": "Blätter", "Becher": "Becher", "Packung": "Packungen", "Dose": "Dosen", "Flasche": "Flaschen", "Glas": "Gläser", "Tasse": "Tassen", "Prise": "Prisen", "Bund": "Bund", "Knolle": "Knollen", "Kopf": "Köpfe", "Stück": "Stück", "Tropfen": "Tropfen", "Schuss": "Schuss", "Handvoll": "Handvoll", "Msp.": "Msp." };
+let unit = z.einheit || "";
+if (unit && PLURAL[unit] && !isNaN(scaledNum) && scaledNum > 1) unit = PLURAL[unit];
+const amt = (dispMenge + " " + unit).trim();
+
+
               if (amt) li.appendChild(el("strong", "", amt));
               li.appendChild(document.createTextNode(" " + z.name));
               ul.appendChild(li);
@@ -602,6 +652,8 @@
 
           const bar = el("div", "action-bar");
           const sBtn = el("button", "btn-save", "💾 Speichern");
+          sBtn.id = "save-" + r.id;
+
           sBtn.onclick = async function() {
             const finalImg = r._tempPhoto !== undefined ? r._tempPhoto : (r.bild_url || "");
             const upd = {
