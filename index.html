@@ -518,9 +518,21 @@
       selK.onchange = function() { r.kategorie = this.value; };
       grid.appendChild(field("Kategorie", selK));
 
-      const inP = el("input"); inP.id = "p-" + r.id; inP.value = r.portionen || "";
-      inP.oninput = function() { r.portionen = this.value; };
+      let hasAlk = Boolean(r.portionen && r.portionen.includes("__alk__"));
+      const cleanInitPort = (r.portionen || "").replace(/__alk__/g, "").trim();
+      const inP = el("input"); inP.id = "p-" + r.id; inP.value = cleanInitPort;
+      inP.oninput = function() { r.portionen = [this.value.trim(), hasAlk ? "__alk__" : ""].filter(Boolean).join(" "); };
       grid.appendChild(field("Portionen / Menge", inP));
+
+      const alkWrap = el("label", "form-full");
+      alkWrap.style.cssText = "display:flex; align-items:center; gap:10px; cursor:pointer; font-weight:600; padding:8px 12px; background:#fff5f5; border:1px solid #fecaca; border-radius:10px; color:#991b1b;";
+      const alkCb = el("input"); alkCb.type = "checkbox"; alkCb.id = "alk-" + r.id; alkCb.checked = hasAlk;
+      alkCb.style.cssText = "width:20px; height:20px; accent-color:#dc2626; cursor:pointer;";
+      alkCb.onchange = function() { hasAlk = this.checked; r.portionen = [inP.value.trim(), hasAlk ? "__alk__" : ""].filter(Boolean).join(" "); };
+      alkWrap.appendChild(alkCb);
+      alkWrap.appendChild(document.createTextNode("🍷 Enthält Alkohol"));
+      grid.appendChild(alkWrap);
+
 
 
                   const photoDiv = el("div", "form-full");
