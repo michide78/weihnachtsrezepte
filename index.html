@@ -429,9 +429,17 @@
         const mb = el("span", "mini-badge", r.kategorie || "Plätzchen");
         mb.style.background = catObj ? catObj.c : "#4b5563";
         br.appendChild(mb);
-        if (r.portionen) br.appendChild(el("span", "port-badge", r.portionen));
+      const cleanPort = (r.portionen || "").replace(/__alk__/g, "").trim();
+      if (cleanPort) br.appendChild(el("span", "port-badge", cleanPort));
+
         info.appendChild(br);
         hd.appendChild(info);
+      if (r.portionen && r.portionen.includes("__alk__")) {
+        const alkBadge = el("span", "", "🍷");
+        alkBadge.title = "Enthält Alkohol";
+        alkBadge.style.cssText = "font-size:1.35rem; margin-right:2px;";
+        hd.appendChild(alkBadge);
+      }
 
         const starBtn = el("button", "", r.merkzettel ? "★" : "☆");
         starBtn.title = "Für nächstes Jahr merken";
@@ -587,7 +595,8 @@
             const upd = {
               titel: document.getElementById("t-" + r.id).value.trim(),
               kategorie: document.getElementById("k-" + r.id).value,
-              portionen: document.getElementById("p-" + r.id).value.trim(),
+          portionen: [document.getElementById("p-" + r.id).value.trim(), document.getElementById("alk-" + r.id)?.checked ? "__alk__" : ""].filter(Boolean).join(" "),
+
               bild_url: finalImg,
               zubereitung: document.getElementById("z-" + r.id).value,
               zutaten: r.zutaten
