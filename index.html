@@ -532,10 +532,22 @@ ingBox.appendChild(zHead);
               const li = el("li");
 const rawM = String(z.menge || "").trim();
 let num = NaN;
-if (rawM.includes("/")) { const p = rawM.split("/"); num = parseFloat(p[0]) / parseFloat(p[1]); }
-else { num = parseFloat(rawM.replace(",", ".")); }
-const scaledNum = !isNaN(num) ? Math.round(num * scale * 100) / 100 : NaN;
-const dispMenge = !isNaN(scaledNum) ? (Number.isInteger(scaledNum) ? String(scaledNum) : String(scaledNum).replace(".", ",")) : rawM;
+          let dispMenge = rawM;
+          let scaledNum = NaN;
+          if (/^\d+(?:[.,]\d+)?\/\d+(?:[.,]\d+)?$/.test(rawM) && Number(rawM.split("/")[0].replace(",", ".")) >= Number(rawM.split("/")[1].replace(",", "."))) {
+            dispMenge = rawM.split("/").map(function(part) {
+              const v = parseFloat(part.replace(",", "."));
+              if (isNaN(v)) return part;
+              const s = Math.round(v * scale * 100) / 100;
+              return Number.isInteger(s) ? String(s) : String(s).replace(".", ",");
+            }).join("/");
+          } else {
+            if (rawM.includes("/")) { const p = rawM.split("/"); num = parseFloat(p[0].replace(",", ".")) / parseFloat(p[1].replace(",", ".")); }
+            else { num = parseFloat(rawM.replace(",", ".")); }
+            scaledNum = !isNaN(num) ? Math.round(num * scale * 100) / 100 : NaN;
+            dispMenge = !isNaN(scaledNum) ? (Number.isInteger(scaledNum) ? String(scaledNum) : String(scaledNum).replace(".", ",")) : rawM;
+          }
+
 const PLURAL = { "Zweig": "Zweige", "Stiel": "Stiele", "Stange": "Stangen", "Scheibe": "Scheiben", "Zehe": "Zehen", "Blatt": "Blätter", "Becher": "Becher", "Packung": "Packungen", "Dose": "Dosen", "Flasche": "Flaschen", "Glas": "Gläser", "Tasse": "Tassen", "Prise": "Prisen", "Bund": "Bund", "Knolle": "Knollen", "Kopf": "Köpfe", "Stück": "Stück", "Tropfen": "Tropfen", "Schuss": "Schuss", "Handvoll": "Handvoll", "Msp.": "Msp." };
 let unit = z.einheit || "";
 if (unit && PLURAL[unit] && !isNaN(scaledNum) && scaledNum > 1) unit = PLURAL[unit];
