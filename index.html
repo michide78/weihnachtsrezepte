@@ -142,16 +142,17 @@
     .mini-badge { font-size: 0.72rem; font-weight: 700; color: #fff; padding: 2px 9px; border-radius: 10px; }
     .port-badge { font-size: 0.78rem; color: var(--text-muted); background: #f5efe4; padding: 2px 8px; border-radius: 10px; }
     .book-view { padding: 16px 18px; border-top: 1px solid var(--card-border); background: #fffdf9; }
-    .book-layout { display: grid; grid-template-columns: 1fr; gap: 16px; }
-    @media (min-width: 640px) { .book-layout { grid-template-columns: 230px 1fr; } }
+    .book-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+    @media (min-width: 640px) { .book-layout { grid-template-columns: 245px minmax(0, 1fr); } }
     .book-photo { width: 100%; max-height: 240px; object-fit: cover; border-radius: 12px; margin-bottom: 14px; border: 1px solid var(--card-border); }
-    .book-ing-box { background: #f9f4eb; border-radius: 10px; padding: 12px 14px; border: 1px solid #eadcc5; align-self: start; }
-    .book-section-title { font-family: Georgia, serif; font-size: 0.95rem; font-weight: 700; color: var(--red); margin: 0 0 8px 0; border-bottom: 1px solid #e4d7c3; padding-bottom: 4px; }
+    .book-ing-box { background: #f9f4eb; border-radius: 10px; padding: 12px 14px; border: 1px solid #eadcc6; min-width: 0; }
+    .book-section-title { font-family: Georgia, serif; font-size: 0.95rem; font-weight: 700; color: var(--red-dark); margin: 0 0 8px 0; }
     .book-ing-list { list-style: none; padding: 0; margin: 0; font-size: 0.92rem; }
     .book-ing-list li { padding: 4px 0; border-bottom: 1px dashed #e6dac6; display: flex; gap: 6px; }
     .book-ing-list li:last-child { border-bottom: none; }
-    .book-prep { font-size: 0.98rem; line-height: 1.6; white-space: pre-wrap; color: var(--text-dark); }
-    .book-footer { display: flex; justify-content: flex-end; margin-top: 14px; padding-top: 10px; border-top: 1px solid #efe6d5; }
+    .book-prep { font-size: 0.98rem; line-height: 1.6; white-space: pre-wrap; color: var(--text-dark); min-width: 0; overflow-wrap: break-word; word-break: break-word; }
+    .book-footer { display: flex; justify-content: flex-end; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--card-border); gap: 8px; }
+
     .btn-edit { background: var(--gold-soft); color: var(--text-dark); border: 1px solid var(--gold); border-radius: 8px; padding: 7px 14px; font-weight: 600; font-size: 0.88rem; cursor: pointer; }
     .edit-view { padding: 16px; border-top: 1px solid var(--card-border); background: #faf5ec; }
     .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
