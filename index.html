@@ -270,7 +270,7 @@
       { n: "Liköre & Drinks", c: "#c2410c" }
     );
 
-    const UNITS = new Array("", "g", "kg", "ml", "l", "TL", "EL", "Prise", "Msp.", "Pck.", "Beutel", "Stück", "Tasse", "Dose", "Glas");
+    const UNITS = new Array("", "g", "kg", "ml", "l", "TL", "EL", "Prise", "Msp.", "Tropfen", "Pck.", "Beutel", "Stück", "Tasse", "Dose", "Glas");
 
 
 
@@ -490,18 +490,23 @@ const zTitle = el("h4", "book-section-title", "Zutaten");
 zTitle.style.margin = "0";
 zHead.appendChild(zTitle);
 
-const baseP = parseFloat(String(r.portionen || "2").replace(",", ".")) || 2;
-const pUnit = (String(r.portionen || "").replace(/^[\d.,\s]+/, "").trim()) || "Portionen";
-if (!r._curP) r._curP = baseP;
-const scale = r._curP / baseP;
+        const cleanPort = String(r.portionen || "").replace(/__alk__/gi, "").trim();
+        const pMatch = cleanPort.match(/^(.*?)(\d+(?:[.,]\d+)?)(.*)$/);
+        const baseP = pMatch ? parseFloat(pMatch[2].replace(",", ".")) : 1;
+        const pPrefix = pMatch ? pMatch[1] : "";
+        const pSuffix = pMatch ? pMatch[3] : (cleanPort ? " " + cleanPort : " Portionen");
+        if (!r._curP) r._curP = baseP;
+        const scale = r._curP / baseP;
 
-const pCtrl = el("div");
-pCtrl.style.cssText = "display:flex; align-items:center; gap:5px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:2px 6px; font-size:13px;";
-const bMinus = el("button", "", "−");
-bMinus.style.cssText = "border:none; background:#e2e8f0; border-radius:6px; width:24px; height:24px; font-weight:bold; cursor:pointer;";
-bMinus.onclick = function() { if (r._curP > 1) { r._curP = Math.max(0.5, r._curP - 1); renderRecipes(); } };
-const pLbl = el("span", "", (Number.isInteger(r._curP) ? r._curP : r._curP.toFixed(1).replace(".", ",")) + " " + pUnit);
-pLbl.style.cssText = "font-weight:600; min-width:75px; text-align:center;";
+        const pCtrl = el("div");
+        pCtrl.style.cssText = "display:flex; align-items:center; gap:5px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:2px 6px;";
+        const bMinus = el("button", "", "-");
+        bMinus.style.cssText = "border:none; background:#e2e8f0; border-radius:6px; width:24px; height:24px; font-weight:bold; cursor:pointer;";
+        bMinus.onclick = function() { if (r._curP > 0.5) { r._curP = Math.max(0.5, r._curP - (baseP >= 10 ? 5 : 1)); renderRecipes(); } };
+        const pValStr = Number.isInteger(r._curP) ? String(r._curP) : r._curP.toFixed(1).replace(".", ",");
+        const pLbl = el("span", "", pMatch ? (pPrefix + pValStr + pSuffix) : (r._curP === 1 ? (cleanPort || "1 Portion") : (pValStr + "x " + (cleanPort || "Portion"))));
+        pLbl.style.cssText = "font-weight:600; min-width:75px; text-align:center; padding:0 4px;";
+
 const bPlus = el("button", "", "+");
 bPlus.style.cssText = "border:none; background:#e2e8f0; border-radius:6px; width:24px; height:24px; font-weight:bold; cursor:pointer;";
 bPlus.onclick = function() { r._curP += 1; renderRecipes(); };
@@ -533,12 +538,17 @@ const dispMenge = !isNaN(scaledNum) ? (Number.isInteger(scaledNum) ? String(scal
 const PLURAL = { "Zweig": "Zweige", "Stiel": "Stiele", "Stange": "Stangen", "Scheibe": "Scheiben", "Zehe": "Zehen", "Blatt": "Blätter", "Becher": "Becher", "Packung": "Packungen", "Dose": "Dosen", "Flasche": "Flaschen", "Glas": "Gläser", "Tasse": "Tassen", "Prise": "Prisen", "Bund": "Bund", "Knolle": "Knollen", "Kopf": "Köpfe", "Stück": "Stück", "Tropfen": "Tropfen", "Schuss": "Schuss", "Handvoll": "Handvoll", "Msp.": "Msp." };
 let unit = z.einheit || "";
 if (unit && PLURAL[unit] && !isNaN(scaledNum) && scaledNum > 1) unit = PLURAL[unit];
-const amt = (dispMenge + " " + unit).trim();
+          const amt = (dispMenge + " " + unit).trim();
 
+          li.style.cssText = "display:flex; align-items:baseline; gap:10px; padding:3px 0;";
+          const amtSpan = el("strong", "", amt);
+          amtSpan.style.cssText = "min-width:82px; flex-shrink:0; white-space:nowrap;";
+          li.appendChild(amtSpan);
+          const nameSpan = el("span", "", z.name);
+          nameSpan.style.cssText = "flex:1;";
+          li.appendChild(nameSpan);
+          ul.appendChild(li);
 
-              if (amt) li.appendChild(el("strong", "", amt));
-              li.appendChild(document.createTextNode(" " + z.name));
-              ul.appendChild(li);
             });
           }
           ingBox.appendChild(ul);
