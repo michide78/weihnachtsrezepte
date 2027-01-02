@@ -342,6 +342,8 @@
         editId = res.data[0].id;
         document.getElementById("statusMsg").textContent = "";
         renderRecipes();
+        const rl = document.getElementById("recipeList"); if (rl) rl.scrollIntoView({ behavior: "smooth", block: "start" });
+
       }
     }
 
@@ -391,6 +393,9 @@
         const it = (r.zutaten || new Array()).map(function(z) { return z.name || ""; }).join(" ").toLowerCase();
         return mc && (!q || (r.titel || "").toLowerCase().includes(q) || it.includes(q));
       }).sort(function(a, b) {
+              if (a.id === editId) return -1;
+if (b.id === editId) return 1;
+
         return (a.titel || "").localeCompare(b.titel || "", "de", { sensitivity: "base" });
       }).forEach(function(r) {
 
