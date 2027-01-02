@@ -663,10 +663,53 @@ if (unit && PLURAL[unit] && !isNaN(scaledNum) && scaledNum > 1) unit = PLURAL[un
             ev.appendChild(row);
           });
 
-          const addB = el("button", "btn-small", "+ Zutat hinzufügen");
-          addB.style.margin = "4px 0 12px 0";
-          addB.onclick = function() { if (!Array.isArray(r.zutaten)) r.zutaten = new Array(); r.zutaten.push({ menge: "", einheit: "g", name: "" }); renderRecipes(); };
-          ev.appendChild(addB);
+const btnRow = el("div");
+btnRow.style.cssText = "display:flex; gap:8px; flex-wrap:wrap; margin:4px 0 10px 0;";
+const addB = el("button", "btn-small", "+ Zutat hinzufügen");
+addB.onclick = function() { if (!Array.isArray(r.zutaten)) r.zutaten = new Array(); r.zutaten.push({ menge: "", einheit: "", name: "" }); renderRecipes(); };
+const bulkBtn = el("button", "btn-small", "📋 Liste einfügen");
+bulkBtn.type = "button";
+btnRow.appendChild(addB);
+btnRow.appendChild(bulkBtn);
+ev.appendChild(btnRow);
+
+const bulkBox = el("div");
+bulkBox.style.cssText = "display:none; background:#f8fafc; border:1px solid #cbd5e1; border-radius:10px; padding:10px; margin-bottom:12px;";
+const bulkTa = el("textarea");
+bulkTa.rows = 6;
+bulkTa.placeholder = "Zutatenliste hier einfügen (eine Zutat pro Zeile)...";
+bulkTa.style.cssText = "width:100%; box-sizing:border-box; border:1px solid #cbd5e1; border-radius:8px; padding:8px; font-family:inherit; font-size:14px; margin-bottom:8px;";
+const bulkGo = el("button", "btn-small", "✨ Jetzt aufteilen");
+bulkGo.type = "button";
+bulkGo.style.cssText = "background:#ea580c; color:#fff; border:none;";
+bulkBtn.onclick = function() { bulkBox.style.display = bulkBox.style.display === "none" ? "block" : "none"; if (bulkBox.style.display === "block") bulkTa.focus(); };
+bulkGo.onclick = function() {
+  const lines = bulkTa.value.split(/\r?\n/).map(function(l) { return l.trim(); }).filter(Boolean);
+  if (!lines.length) return;
+  if (!Array.isArray(r.zutaten)) r.zutaten = new Array();
+  lines.forEach(function(line) {
+    if (line.includes("\t")) {
+      const p = line.split("\t");
+      r.zutaten.push({ menge: (p[0] || "").trim(), einheit: (p[1] || "").trim(), name: p.slice(2).join(" ").trim() });
+    } else {
+      const m = line.match(/^([\d.,\/]+\s*(?:-\s*[\d.,\/]+)?)\s*([^\d\s]+)?\s+(.*)$/);
+      if (m) {
+        const u = UNITS.find(function(x) { return x && x.toLowerCase() === (m[2] || "").toLowerCase(); });
+        if (u) r.zutaten.push({ menge: m[1].trim(), einheit: u, name: m[3].trim() });
+        else r.zutaten.push({ menge: m[1].trim(), einheit: "", name: ((m[2] || "") + " " + m[3]).trim() });
+      } else {
+        r.zutaten.push({ menge: "", einheit: "", name: line });
+      }
+    }
+  });
+  renderRecipes();
+  const zFeld = document.getElementById("z-" + r.id);
+  if (zFeld) { zFeld.style.scrollMarginTop = "235px"; zFeld.scrollIntoView({ behavior: "smooth", block: "start" }); }
+};
+bulkBox.appendChild(bulkTa);
+bulkBox.appendChild(bulkGo);
+ev.appendChild(bulkBox);
+
 
           const zTxt = el("textarea"); zTxt.id = "z-" + r.id; zTxt.value = r.zubereitung || ""; zTxt.placeholder = "Zubereitung & Notizen...";
                 zTxt.oninput = function() { r.zubereitung = this.value; };
