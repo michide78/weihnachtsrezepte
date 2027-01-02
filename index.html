@@ -342,7 +342,8 @@
         editId = res.data[0].id;
         document.getElementById("statusMsg").textContent = "";
         renderRecipes();
-        const rl = document.getElementById("recipeList"); if (rl) rl.scrollIntoView({ behavior: "smooth", block: "start" });
+const rl = document.getElementById("recipeList"); if (rl) { rl.style.scrollMarginTop = "190px"; rl.scrollIntoView({ behavior: "smooth", block: "start" }); }
+
 
       }
     }
